@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Designer Dashboard - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                    <li><a href="requests.html">Requests</a></li>
+                    <li><a href="availability.html">Availability</a></li>
+                    <li><a href="designs.html">Designs</a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="requests.html">Appointment Requests</a></li>
+                <li><a href="availability.html">Manage Availability</a></li>
+                <li><a href="designs.html">My Designs</a></li>
+                <li><a href="profile.html">My Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Welcome Back, Designer!</h1>
+                    <p class="dashboard-subtitle">Here's an overview of your appointments and requests</p>
+                </div>
+
+                <!-- Stats -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Total Requests</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Confirmed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h3 class="card-title">Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-2">
+                            <a href="requests.html" class="btn btn-primary">View Requests</a>
+                            <a href="availability.html" class="btn btn-secondary">Update Availability</a>
+                            <a href="profile.html" class="btn btn-outline">Edit Profile</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Requests -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h3 class="card-title">Pending Requests</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Pending requests will be loaded dynamically by JavaScript -->
+                        <p>Loading pending requests...</p>
+                    </div>
+                </div>
+
+                <!-- Upcoming Appointments -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Upcoming Appointments</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Upcoming appointments will be loaded dynamically by JavaScript -->
+                        <p>Loading upcoming appointments...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                
+                
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

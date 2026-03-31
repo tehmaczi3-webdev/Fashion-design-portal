@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Designers - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="categories.html">Categories</a></li>
+                    <li><a href="designers.html" class="active">Designers</a></li>
+                    <li><a href="appointments.html">My Appointments</a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="categories.html">Categories</a></li>
+                <li><a href="designers.html" class="active">Browse Designers</a></li>
+                <li><a href="booking.html">Book Appointment</a></li>
+                <li><a href="appointments.html">My Appointments</a></li>
+                <li><a href="profile.html">My Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Browse Designers</h1>
+                    <p class="dashboard-subtitle">Find the perfect designer for your fashion needs</p>
+                </div>
+
+                <!-- Search and Filter -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex gap-2 align-center" style="flex-wrap: wrap;">
+                            <input type="text" id="searchInput" class="form-control" placeholder="Search designers..." style="flex: 1; min-width: 200px;">
+                            <select id="categoryFilter" class="form-control" style="width: 200px;">
+                                <option value="">All Categories</option>
+                            </select>
+                            <select id="locationFilter" class="form-control" style="width: 200px;">
+                                <option value="">All Locations</option>
+                                <option value="Adamawa">Adamawa</option>
+                                <option value="Centre">Centre</option>
+                                <option value="East">East</option>
+                                <option value="Far North">Far North</option>
+                                <option value="Littoral">Littoral</option>
+                                <option value="North">North</option>
+                                <option value="Northwest">Northwest</option>
+                                <option value="South">South</option>
+                                <option value="Southwest">Southwest</option>
+                                <option value="West">West</option>
+                            </select>
+                            <button id="searchBtn" class="btn btn-primary">Search</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Designers Grid -->
+                <div class="grid grid-3 designers-grid" id="designersGrid">
+                    <!-- Designers will be loaded dynamically by JavaScript -->
+                    <p>Loading designers...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                
+                
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+<script src="../assets/js/app.js"></script>
+    <script>
+        // Load categories from database
+        async function loadCategories() {
+            try {
+                const response = await fetch('../routes/index.php/api/categories');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const categoryFilter = document.getElementById('categoryFilter');
+                    data.categories.forEach(category => {
+                        const option = document.createElement('option');
+                        option.value = category.id;
+                        option.textContent = category.category_name;
+                        categoryFilter.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        // Load designers
+        async function loadDesigners(search = '', categoryId = '', location = '') {
+            try {
+                let url = '../routes/index.php/api/designers';
+                const params = new URLSearchParams();
+                
+                if (search) params.append('search', search);
+                if (categoryId) params.append('category_id', categoryId);
+                if (location) params.append('location', location);
+                
+                if (params.toString()) {
+                    url += '&' + params.toString();
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                const designersGrid = document.getElementById('designersGrid');
+                
+                if (data.success && data.data.length > 0) {
+                    designersGrid.innerHTML = data.data.map(designer => `
+                        <div class="designer-card">
+                            <div class="designer-avatar">${designer.name.charAt(0)}</div>
+                            <h3>${designer.name}</h3>
+                            <p class="designer-specialty">${designer.specialty || 'Fashion Designer'}</p>
+                            <p class="designer-location">📍 ${designer.location || 'Cameroon'}</p>
+                            <p class="designer-rating">⭐ ${designer.rating || '0.00'}</p>
+                            <div class="designer-actions">
+                                <a href="designer-profile.html?id=${designer.id}" class="btn btn-outline">View Profile</a>
+                                <a href="booking.html?designer=${designer.id}" class="btn btn-primary">Book Appointment</a>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    designersGrid.innerHTML = '<p>No designers found matching your criteria.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading designers:', error);
+                document.getElementById('designersGrid').innerHTML = '<p>Error loading designers. Please try again.</p>';
+            }
+        }
+
+        // Search button click handler
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            const search = document.getElementById('searchInput').value;
+            const categoryId = document.getElementById('categoryFilter').value;
+            const location = document.getElementById('locationFilter').value;
+            loadDesigners(search, categoryId, location);
+        });
+
+        // Load categories and designers on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+            loadDesigners();
+        });
+    </script>
+    <style>
+        .designer-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #eee;
+        }
+
+        .designer-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .designer-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+
+        .designer-card h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary-color);
+        }
+
+        .designer-specialty {
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .designer-location {
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .designer-rating {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .designer-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-direction: column;
+        }
+
+        .designer-actions .btn {
+            flex: 1;
+        }
+    </style>
+</body>
+</html>

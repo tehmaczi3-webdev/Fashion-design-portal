@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="requests.html">Requests</a></li>
+                    <li><a href="availability.html">Availability</a></li>
+                    <li><a href="designs.html">Designs</a></li>
+                    <li><a href="profile.html" class="active">Profile</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="requests.html">Appointment Requests</a></li>
+                <li><a href="availability.html">Manage Availability</a></li>
+                <li><a href="designs.html">My Designs</a></li>
+                <li><a href="profile.html" class="active">My Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">My Profile</h1>
+                    <p class="dashboard-subtitle">Update your personal information and profile details</p>
+                </div>
+
+                <div class="grid grid-2">
+                    <!-- Profile Picture -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Profile Picture</h3>
+                        </div>
+                        <div class="card-body text-center">
+                            <div class="designer-avatar" style="width: 150px; height: 150px; font-size: 4rem; margin: 0 auto 1rem;">👩</div>
+                            <form action="#" method="POST" enctype="multipart/form-data">
+                                <div class="form-group">
+                                    <label for="profile-picture" class="btn btn-outline" style="cursor: pointer;">Choose Photo</label>
+                                    <input type="file" id="profile-picture" name="profile-picture" accept="image/*" style="display: none;">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Upload Photo</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Personal Information -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Personal Information</h3>
+                        </div>
+                        <div class="card-body">
+                            <form action="#" method="POST">
+                                <div class="form-group">
+                                    <label for="name">Full Name</label>
+                                    <input type="text" id="name" name="name" class="form-control" value="Sarah Johnson" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" id="email" name="email" class="form-control" value="sarah@email.com" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="phone">Phone Number</label>
+                                    <input type="tel" id="phone" name="phone" class="form-control" value="+1 (555) 123-4567">
+                                </div>
+                                <div class="form-group">
+                                    <label for="location">Location (Region)</label>
+                                    <select id="location" name="location" class="form-control">
+                                        <option value="">Select your region</option>
+                                        <option value="Adamawa">Adamawa</option>
+                                        <option value="Centre">Centre</option>
+                                        <option value="East">East</option>
+                                        <option value="Far North">Far North</option>
+                                        <option value="Littoral">Littoral</option>
+                                        <option value="North">North</option>
+                                        <option value="Northwest">Northwest</option>
+                                        <option value="South">South</option>
+                                        <option value="Southwest">Southwest</option>
+                                        <option value="West">West</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Professional Information -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h3 class="card-title">Professional Information</h3>
+                    </div>
+                    <div class="card-body">
+                        <form action="#" method="POST">
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label for="categories">Select Categories (Choose multiple)</label>
+                                    <select id="categories" name="categories[]" class="form-control" multiple>
+                                        <!-- Categories will be loaded dynamically from database -->
+                                    </select>
+                                    <small>Hold Ctrl (Cmd on Mac) to select multiple categories</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="experience">Years of Experience</label>
+                                    <input type="number" id="experience" name="experience" class="form-control" value="10" min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="bio">Bio</label>
+                                <textarea id="bio" name="bio" class="form-control" rows="4" placeholder="Tell customers about yourself and your design style...">Specializing in elegant dresses and formal wear with 10+ years of experience. Passionate about creating unique, custom pieces that make every client feel special.</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Professional Info</button>
+                        </form>
+                    </div>
+                </div>
+
+
+
+                <!-- Change Password -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h3 class="card-title">Change Password</h3>
+                    </div>
+                    <div class="card-body">
+                        <form action="#" method="POST">
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label for="current-password">Current Password</label>
+                                    <input type="password" id="current-password" name="current-password" class="form-control" placeholder="Enter current password" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-password">New Password</label>
+                                    <input type="password" id="new-password" name="new-password" class="form-control" placeholder="Enter new password" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm-password">Confirm New Password</label>
+                                <input type="password" id="confirm-password" name="confirm-password" class="form-control" placeholder="Confirm new password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Change Password</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+   <footer>
+        <div class="container">
+            <div class="footer-content">
+                
+                
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+<script src="../assets/js/app.js"></script>
+    <script>
+        // Load categories from database
+        async function loadCategories() {
+            try {
+                console.log('Loading categories from API...');
+                const response = await API.getCategories();
+                console.log('API Response:', response);
+                
+                if (response.success) {
+                    const categoriesSelect = document.getElementById('categories');
+                    categoriesSelect.innerHTML = '';
+                    
+                    console.log('Categories received:', response.categories);
+                    
+                    response.categories.forEach(category => {
+                        const option = document.createElement('option');
+                        option.value = category.id;
+                        option.textContent = category.category_name;
+                        categoriesSelect.appendChild(option);
+                    });
+                    
+                    console.log('Categories loaded successfully:', response.categories.length);
+                } else {
+                    console.error('API returned success: false', response);
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        // Load profile data
+        async function loadProfile() {
+            try {
+                const response = await fetch('../routes/index.php/api/designers/profile');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const designer = data.designer;
+                    document.getElementById('name').value = designer.name || '';
+                    document.getElementById('email').value = designer.email || '';
+                    document.getElementById('phone').value = designer.phone || '';
+                    document.getElementById('location').value = designer.location || '';
+                    document.getElementById('bio').value = designer.bio || '';
+                    document.getElementById('experience').value = designer.experience || 0;
+                    
+                    // Load categories and select designer's categories
+                    await loadCategories();
+                    
+                    if (designer.categories && designer.categories.length > 0) {
+                        const categoriesSelect = document.getElementById('categories');
+                        designer.categories.forEach(catId => {
+                            const option = categoriesSelect.querySelector(`option[value="${catId}"]`);
+                            if (option) {
+                                option.selected = true;
+                            }
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        // Handle personal information form submission
+        document.querySelector('form[action="#"]').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                location: document.getElementById('location').value
+            };
+
+            try {
+                const response = await API.updateDesignerProfile(formData);
+                
+                if (response.success) {
+                    alert('Profile updated successfully!');
+                } else {
+                    alert(response.message || 'Failed to update profile');
+                }
+            } catch (error) {
+                console.error('Error updating profile:', error);
+                alert('Failed to update profile');
+            }
+        });
+        
+        // Handle professional information form submission
+        document.querySelectorAll('form[action="#"]')[1].addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get selected categories
+            const categoriesSelect = document.getElementById('categories');
+            const selectedCategories = Array.from(categoriesSelect.selectedOptions).map(option => option.value);
+            
+            const formData = {
+                categories: selectedCategories,
+                experience_years: document.getElementById('experience').value,
+                bio: document.getElementById('bio').value
+            };
+
+            try {
+                const response = await API.updateDesignerProfile(formData);
+                
+                if (response.success) {
+                    alert('Professional information updated successfully!');
+                } else {
+                    alert(response.message || 'Failed to update professional information');
+                }
+            } catch (error) {
+                console.error('Error updating professional information:', error);
+                alert('Failed to update professional information');
+            }
+        });
+
+        // Load profile on page load
+        loadProfile();
+    </script>
+</body>
+</html>

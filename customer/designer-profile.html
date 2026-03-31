@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Designer Profile - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle menu">☰</button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="categories.html">Categories</a></li>
+                    <li><a href="designers.html" class="active">Designers</a></li>
+                    <li><a href="appointments.html">My Appointments</a></li>
+                    <li><a href="notifications.html">Notifications <span id="notification-badge" class="badge" style="display: none;">0</span></a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="categories.html">Categories</a></li>
+                <li><a href="designers.html" class="active">Browse Designers</a></li>
+                <li><a href="booking.html">Book Appointment</a></li>
+                <li><a href="appointments.html">My Appointments</a></li>
+                <li><a href="notifications.html">Notifications</a></li>
+                <li><a href="profile.html">My Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <!-- Back Button -->
+                <div class="mb-3">
+                    <a href="designers.html" class="btn btn-outline">← Back to Designers</a>
+                </div>
+
+                <!-- Designer Profile Header -->
+                <div class="card mb-3" id="designer-header">
+                    <div class="card-body">
+                        <div class="d-flex gap-3 align-center" style="flex-wrap: wrap;">
+                            <div class="designer-avatar" id="designer-avatar" style="width: 120px; height: 120px; font-size: 3rem;">?</div>
+                            <div style="flex: 1; min-width: 200px;">
+                                <h1 id="designer-name" class="mb-1">Loading...</h1>
+                                <p id="designer-specialty" class="text-muted mb-2">Fashion Designer</p>
+                                <p id="designer-location" class="mb-2">📍 Location</p>
+                                <p id="designer-rating" class="mb-2">⭐ 0.00</p>
+                                <div id="designer-categories" class="mb-2"></div>
+                            </div>
+                            <div>
+                                <a id="book-appointment-btn" href="booking.html" class="btn btn-primary btn-lg">Book Appointment</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Designer Bio -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h3 class="card-title">About</h3>
+                    </div>
+                    <div class="card-body">
+                        <p id="designer-bio">Loading...</p>
+                    </div>
+                </div>
+
+                <!-- Designer Availability -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h3 class="card-title">Availability</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="availability-container">
+                            <p>Loading availability...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Designer Designs -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Portfolio & Designs</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="grid grid-3 designs-grid" id="designs-container">
+                            <p>Loading designs...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Get designer ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const designerId = urlParams.get('id');
+
+        // Load designer profile on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!designerId) {
+                alert('Designer ID not provided');
+                window.location.href = 'designers.html';
+                return;
+            }
+            loadDesignerProfile();
+            loadNotificationCount();
+        });
+
+        // Load designer profile
+        async function loadDesignerProfile() {
+            try {
+                const response = await fetch(`../routes/index.php/api/designers/${designerId}`, {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const designer = data.data;
+                    
+                    // Update page title
+                    document.title = `${designer.name} - Fashion Connect`;
+                    
+                    // Update header
+                    document.getElementById('designer-avatar').textContent = designer.name.charAt(0);
+                    document.getElementById('designer-name').textContent = designer.name;
+                    document.getElementById('designer-specialty').textContent = designer.specialty || 'Fashion Designer';
+                    document.getElementById('designer-location').textContent = `📍 ${designer.location || 'Cameroon'}`;
+                    document.getElementById('designer-rating').textContent = `⭐ ${designer.rating || '0.00'}`;
+                    
+                    // Update bio
+                    document.getElementById('designer-bio').textContent = designer.bio || 'No bio available.';
+                    
+                    // Update categories
+                    const categoriesContainer = document.getElementById('designer-categories');
+                    if (designer.categories && designer.categories.length > 0) {
+                        categoriesContainer.innerHTML = designer.categories.map(cat => 
+                            `<span class="badge badge-primary" style="margin-right: 0.5rem;">${cat.category_name}</span>`
+                        ).join('');
+                    }
+                    
+                    // Update book appointment button
+                    document.getElementById('book-appointment-btn').href = `booking.html?designer=${designer.id}`;
+                    
+                    // Load availability
+                    loadAvailability(designer.availability);
+                    
+                    // Load designs
+                    loadDesigns(designer.designs);
+                } else {
+                    alert(data.message || 'Designer not found');
+                    window.location.href = 'designers.html';
+                }
+            } catch (error) {
+                console.error('Error loading designer profile:', error);
+                alert('Error loading designer profile');
+            }
+        }
+
+        // Load availability
+        function loadAvailability(availability) {
+            const container = document.getElementById('availability-container');
+            
+            if (!availability || availability.length === 0) {
+                container.innerHTML = '<p>No availability information provided.</p>';
+                return;
+            }
+
+            const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+            const dayLabels = {
+                'monday': 'Monday',
+                'tuesday': 'Tuesday',
+                'wednesday': 'Wednesday',
+                'thursday': 'Thursday',
+                'friday': 'Friday',
+                'saturday': 'Saturday',
+                'sunday': 'Sunday'
+            };
+
+            let html = '<div class="grid grid-2">';
+            days.forEach(day => {
+                const dayData = availability.find(a => a.day_of_week === day);
+                if (dayData && dayData.is_available) {
+                    html += `
+                        <div class="availability-slot">
+                            <strong>${dayLabels[day]}</strong>
+                            <p>${dayData.start_time} - ${dayData.end_time}</p>
+                        </div>
+                    `;
+                }
+            });
+            html += '</div>';
+
+            if (html === '<div class="grid grid-2"></div>') {
+                container.innerHTML = '<p>No availability information provided.</p>';
+            } else {
+                container.innerHTML = html;
+            }
+        }
+
+        // Load designs
+        function loadDesigns(designs) {
+            const container = document.getElementById('designs-container');
+            
+            if (!designs || designs.length === 0) {
+                container.innerHTML = '<p>No designs uploaded yet.</p>';
+                return;
+            }
+
+            container.innerHTML = designs.map(design => `
+                <div class="design-card">
+                    <div class="design-image" style="background-image: url('../${design.image_path}'); background-size: cover; background-position: center; height: 200px;"></div>
+                    <div class="design-info">
+                        <h4>${design.title}</h4>
+                        <p class="design-category">${design.category_name || 'Uncategorized'}</p>
+                        <p class="design-price">$${parseFloat(design.price || 0).toFixed(2)}</p>
+                        <p class="design-description">${design.description || ''}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Load notification count
+        async function loadNotificationCount() {
+            try {
+                const response = await fetch('../routes/index.php/api/notifications/count', {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const badge = document.getElementById('notification-badge');
+                    if (data.data.unread > 0) {
+                        badge.textContent = data.data.unread;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading notification count:', error);
+            }
+        }
+
+        // Toggle mobile menu
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const navLinks = document.getElementById('navLinks');
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            if (!navLinks.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
+                navLinks.classList.remove('active');
+            }
+        });
+    </script>
+    <style>
+        .designer-avatar {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .badge {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .badge-primary {
+            background-color: var(--primary-color);
+        }
+
+        .availability-slot {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .design-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .design-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .design-info {
+            padding: 1rem;
+        }
+
+        .design-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary-color);
+        }
+
+        .design-category {
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .design-price {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .design-description {
+            color: var(--dark-gray);
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        .text-muted {
+            color: var(--dark-gray);
+        }
+
+        .mb-1 {
+            margin-bottom: 0.5rem;
+        }
+
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+
+        .mb-3 {
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-lg {
+            padding: 0.75rem 1.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            color: var(--primary-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .grid-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Navigation */
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: white;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+                padding: 1rem;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                margin: 0.5rem 0;
+            }
+
+            /* Sidebar */
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                top: 0;
+                height: 100vh;
+                width: 250px;
+                background: white;
+                transition: left 0.3s ease;
+                z-index: 1000;
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .layout-with-sidebar {
+                flex-direction: column;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            /* Grid adjustments */
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            /* Designer header */
+            #designer-header .d-flex {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            #designer-header .designer-avatar {
+                margin: 0 auto;
+            }
+
+            #designer-header > div {
+                width: 100%;
+            }
+
+            .btn-lg {
+                width: 100%;
+                text-align: center;
+            }
+
+            /* Typography */
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            h3 {
+                font-size: 1.2rem;
+            }
+
+            /* Cards */
+            .card-body {
+                padding: 1rem;
+            }
+
+            /* Availability grid */
+            .availability-slot {
+                padding: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .card {
+                margin-bottom: 1rem;
+            }
+
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .btn-lg {
+                padding: 0.75rem 1.25rem;
+                font-size: 1rem;
+            }
+
+            .designer-avatar {
+                width: 80px !important;
+                height: 80px !important;
+                font-size: 2rem !important;
+            }
+
+            .design-image {
+                height: 150px !important;
+            }
+        }
+    </style>
+</body>
+</html>

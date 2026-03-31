@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="categories.html">Categories</a></li>
+                    <li><a href="designers.html">Designers</a></li>
+                    <li><a href="appointments.html">My Appointments</a></li>
+                    <li><a href="notifications.html" class="active">Notifications <span id="notification-badge" class="badge" style="display: none;">0</span></a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="categories.html">Categories</a></li>
+                <li><a href="designers.html">Browse Designers</a></li>
+                <li><a href="booking.html">Book Appointment</a></li>
+                <li><a href="appointments.html">My Appointments</a></li>
+                <li><a href="notifications.html" class="active">Notifications</a></li>
+                <li><a href="profile.html">My Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Notifications</h1>
+                    <p class="dashboard-subtitle">Stay updated with your appointment status and messages</p>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" onclick="loadNotifications('all')">All</button>
+                            <button class="btn btn-outline" onclick="loadNotifications('unread')">Unread</button>
+                            <button class="btn btn-outline" onclick="markAllAsRead()">Mark All as Read</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notifications List -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Notification List</h3>
+                    </div>
+                    <div class="card-body notifications-list" id="notifications-container">
+                        <!-- Notifications will be loaded dynamically by JavaScript -->
+                        <p>Loading notifications...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                
+                
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Load notifications on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotifications('all');
+            loadNotificationCount();
+        });
+
+        // Load notifications
+        async function loadNotifications(status = 'all') {
+            try {
+                let url = '../routes/index.php/api/notifications';
+                if (status === 'unread') {
+                    url = '../routes/index.php/api/notifications/unread';
+                }
+
+                const response = await fetch(url, {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                const container = document.getElementById('notifications-container');
+
+                if (data.success && data.data.length > 0) {
+                    container.innerHTML = data.data.map(notification => `
+                        <div class="notification-item ${notification.status === 'unread' ? 'unread' : ''}" data-id="${notification.id}">
+                            <div class="notification-content">
+                                <p class="notification-message">${notification.message}</p>
+                                <p class="notification-time">${formatDate(notification.created_at)}</p>
+                            </div>
+                            <div class="notification-actions">
+                                ${notification.status === 'unread' ? 
+                                    `<button class="btn btn-outline btn-sm" onclick="markAsRead(${notification.id})">Mark as Read</button>` : 
+                                    ''
+                                }
+                                <button class="btn btn-outline btn-sm" onclick="deleteNotification(${notification.id})">Delete</button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p class="text-center">No notifications found.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+                document.getElementById('notifications-container').innerHTML = '<p class="text-center">Error loading notifications. Please try again.</p>';
+            }
+        }
+
+        // Load notification count
+        async function loadNotificationCount() {
+            try {
+                const response = await fetch('../routes/index.php/api/notifications/count', {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const badge = document.getElementById('notification-badge');
+                    if (data.data.unread > 0) {
+                        badge.textContent = data.data.unread;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading notification count:', error);
+            }
+        }
+
+        // Mark notification as read
+        async function markAsRead(notificationId) {
+            try {
+                const response = await fetch(`../routes/index.php/api/notifications/${notificationId}/read`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    loadNotifications('all');
+                    loadNotificationCount();
+                } else {
+                    alert(data.message || 'Failed to mark as read');
+                }
+            } catch (error) {
+                console.error('Error marking as read:', error);
+                alert('Failed to mark as read');
+            }
+        }
+
+        // Mark all notifications as read
+        async function markAllAsRead() {
+            try {
+                const response = await fetch('../routes/index.php/api/notifications/read-all', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    loadNotifications('all');
+                    loadNotificationCount();
+                    alert('All notifications marked as read');
+                } else {
+                    alert(data.message || 'Failed to mark all as read');
+                }
+            } catch (error) {
+                console.error('Error marking all as read:', error);
+                alert('Failed to mark all as read');
+            }
+        }
+
+        // Delete notification
+        async function deleteNotification(notificationId) {
+            if (!confirm('Are you sure you want to delete this notification?')) return;
+
+            try {
+                const response = await fetch(`../routes/index.php/api/notifications/${notificationId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    loadNotifications('all');
+                    loadNotificationCount();
+                } else {
+                    alert(data.message || 'Failed to delete notification');
+                }
+            } catch (error) {
+                console.error('Error deleting notification:', error);
+                alert('Failed to delete notification');
+            }
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+            
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+    </script>
+    <style>
+        .notification-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        .notification-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .notification-item.unread {
+            background-color: #f0f7ff;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-message {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-color);
+        }
+
+        .notification-time {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--dark-gray);
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            margin-left: 0.25rem;
+        }
+    </style>
+</body>
+</html>

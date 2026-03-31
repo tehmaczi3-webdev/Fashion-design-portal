@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Availability - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="requests.html">Requests</a></li>
+                    <li><a href="availability.html" class="active">Availability</a></li>
+                    <li><a href="designs.html">Designs</a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="requests.html">Appointment Requests</a></li>
+                <li><a href="availability.html" class="active">Manage Availability</a></li>
+                <li><a href="designs.html">My Designs</a></li>
+                <li><a href="profile.html">My Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Manage Availability</h1>
+                    <p class="dashboard-subtitle">Set your working hours and available time slots</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Weekly Availability</h3>
+                    </div>
+                    <div class="card-body">
+                        <form action="#" method="POST">
+                            <div class="grid grid-2">
+                                <!-- Monday -->
+                                <div class="form-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="monday-available" name="monday-available" checked>
+                                        <label for="monday-available">Monday</label>
+                                    </div>
+                                    <div class="d-flex gap-2 mt-1">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="monday-start">Start Time</label>
+                                            <select id="monday-start" name="monday-start" class="form-control">
+                                                <option value="09:00" selected>9:00 AM</option>
+                                                <option value="10:00">10:00 AM</option>
+                                                <option value="11:00">11:00 AM</option>
+                                                <option value="12:00">12:00 PM</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="monday-end">End Time</label>
+                                            <select id="monday-end" name="monday-end" class="form-control">
+                                                <option value="17:00" selected>5:00 PM</option>
+                                                <option value="18:00">6:00 PM</option>
+                                                <option value="19:00">7:00 PM</option>
+                                                <option value="20:00">8:00 PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tuesday -->
+                                <div class="form-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="tuesday-available" name="tuesday-available" checked>
+                                        <label for="tuesday-available">Tuesday</label>
+                                    </div>
+                                    <div class="d-flex gap-2 mt-1">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="tuesday-start">Start Time</label>
+                                            <select id="tuesday-start" name="tuesday-start" class="form-control">
+                                                <option value="09:00" selected>9:00 AM</option>
+                                                <option value="10:00">10:00 AM</option>
+                                                <option value="11:00">11:00 AM</option>
+                                                <option value="12:00">12:00 PM</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="tuesday-end">End Time</label>
+                                            <select id="tuesday-end" name="tuesday-end" class="form-control">
+                                                <option value="17:00" selected>5:00 PM</option>
+                                                <option value="18:00">6:00 PM</option>
+                                                <option value="19:00">7:00 PM</option>
+                                                <option value="20:00">8:00 PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Wednesday -->
+                                <div class="form-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="wednesday-available" name="wednesday-available" checked>
+                                        <label for="wednesday-available">Wednesday</label>
+                                    </div>
+                                    <div class="d-flex gap-2 mt-1">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="wednesday-start">Start Time</label>
+                                            <select id="wednesday-start" name="wednesday-start" class="form-control">
+                                                <option value="09:00" selected>9:00 AM</option>
+                                                <option value="10:00">10:00 AM</option>
+                                                <option value="11:00">11:00 AM</option>
+                                                <option value="12:00">12:00 PM</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="wednesday-end">End Time</label>
+                                            <select id="wednesday-end" name="wednesday-end" class="form-control">
+                                                <option value="17:00" selected>5:00 PM</option>
+                                                <option value="18:00">6:00 PM</option>
+                                                <option value="19:00">7:00 PM</option>
+                                                <option value="20:00">8:00 PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Thursday -->
+                                <div class="form-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="thursday-available" name="thursday-available" checked>
+                                        <label for="thursday-available">Thursday</label>
+                                    </div>
+                                    <div class="d-flex gap-2 mt-1">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="thursday-start">Start Time</label>
+                                            <select id="thursday-start" name="thursday-start" class="form-control">
+                                                <option value="09:00" selected>9:00 AM</option>
+                                                <option value="10:00">10:00 AM</option>
+                                                <option value="11:00">11:00 AM</option>
+                                                <option value="12:00">12:00 PM</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="thursday-end">End Time</label>
+                                            <select id="thursday-end" name="thursday-end" class="form-control">
+                                                <option value="17:00" selected>5:00 PM</option>
+                                                <option value="18:00">6:00 PM</option>
+                                                <option value="19:00">7:00 PM</option>
+                                                <option value="20:00">8:00 PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Friday -->
+                                <div class="form-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="friday-available" name="friday-available" checked>
+                                        <label for="friday-available">Friday</label>
+                                    </div>
+                                    <div class="d-flex gap-2 mt-1">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="friday-start">Start Time</label>
+                                            <select id="friday-start" name="friday-start" class="form-control">
+                                                <option value="09:00" selected>9:00 AM</option>
+                                                <option value="10:00">10:00 AM</option>
+                                                <option value="11:00">11:00 AM</option>
+                                                <option value="12:00">12:00 PM</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="friday-end">End Time</label>
+                                            <select id="friday-end" name="friday-end" class="form-control">
+                                                <option value="17:00" selected>5:00 PM</option>
+                                                <option value="18:00">6:00 PM</option>
+                                                <option value="19:00">7:00 PM</option>
+                                                <option value="20:00">8:00 PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Saturday -->
+                                <div class="form-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="saturday-available" name="saturday-available">
+                                        <label for="saturday-available">Saturday</label>
+                                    </div>
+                                    <div class="d-flex gap-2 mt-1">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="saturday-start">Start Time</label>
+                                            <select id="saturday-start" name="saturday-start" class="form-control">
+                                                <option value="09:00" selected>9:00 AM</option>
+                                                <option value="10:00">10:00 AM</option>
+                                                <option value="11:00">11:00 AM</option>
+                                                <option value="12:00">12:00 PM</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="saturday-end">End Time</label>
+                                            <select id="saturday-end" name="saturday-end" class="form-control">
+                                                <option value="17:00" selected>5:00 PM</option>
+                                                <option value="18:00">6:00 PM</option>
+                                                <option value="19:00">7:00 PM</option>
+                                                <option value="20:00">8:00 PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Sunday -->
+                                <div class="form-group">
+                                    <div class="checkbox-item">
+                                        <input type="checkbox" id="sunday-available" name="sunday-available">
+                                        <label for="sunday-available">Sunday</label>
+                                    </div>
+                                    <div class="d-flex gap-2 mt-1">
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="sunday-start">Start Time</label>
+                                            <select id="sunday-start" name="sunday-start" class="form-control">
+                                                <option value="09:00" selected>9:00 AM</option>
+                                                <option value="10:00">10:00 AM</option>
+                                                <option value="11:00">11:00 AM</option>
+                                                <option value="12:00">12:00 PM</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" style="flex: 1;">
+                                            <label for="sunday-end">End Time</label>
+                                            <select id="sunday-end" name="sunday-end" class="form-control">
+                                                <option value="17:00" selected>5:00 PM</option>
+                                                <option value="18:00">6:00 PM</option>
+                                                <option value="19:00">7:00 PM</option>
+                                                <option value="20:00">8:00 PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary mt-2">Save Availability</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                
+                
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

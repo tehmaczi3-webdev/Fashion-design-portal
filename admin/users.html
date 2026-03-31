@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="users.html" class="active">Users</a></li>
+                    <li><a href="categories.html">Categories</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="users.html" class="active">Manage Users</a></li>
+                <li><a href="categories.html">Manage Categories</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Manage Users</h1>
+                    <p class="dashboard-subtitle">View and manage all registered users</p>
+                </div>
+
+                <!-- Filter and Search -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex gap-2 align-center" style="flex-wrap: wrap;">
+                            <input type="text" id="searchInput" class="form-control" placeholder="Search users..." style="flex: 1; min-width: 200px;">
+                            <select id="roleFilter" class="form-control" style="width: 150px;">
+                                <option value="">All Roles</option>
+                                <option value="customer">Customers</option>
+                                <option value="designer">Designers</option>
+                                <option value="admin">Admins</option>
+                            </select>
+                            <button id="searchBtn" class="btn btn-primary">Search</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">User List</h3>
+                    </div>
+                    <div class="card-body users-list" id="users-container">
+                        <!-- Users will be loaded dynamically by JavaScript -->
+                        <p>Loading users...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Load users on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsers();
+        });
+
+        // Search button click handler
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            const keyword = document.getElementById('searchInput').value;
+            const role = document.getElementById('roleFilter').value;
+            loadUsers(keyword, role);
+        });
+
+        // Load users
+        async function loadUsers(keyword = '', role = '') {
+            try {
+                let url = '../routes/index.php/api/admin/users';
+                const params = new URLSearchParams();
+                
+                if (keyword) params.append('keyword', keyword);
+                if (role) params.append('role', role);
+                
+                if (params.toString()) {
+                    url += '&' + params.toString();
+                }
+
+                const response = await fetch(url, {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                const container = document.getElementById('users-container');
+
+                if (data.success && data.data.length > 0) {
+                    container.innerHTML = `
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Role</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.data.map(user => `
+                                    <tr>
+                                        <td><strong>${user.name}</strong></td>
+                                        <td>${user.email}</td>
+                                        <td>${user.phone || 'N/A'}</td>
+                                        <td>
+                                            <span class="role-badge role-${user.role}">
+                                                ${user.role.charAt(0).toUpperCase() + user.role.slice(1)}
+                                            </span>
+                                        </td>
+                                        <td>${formatDate(user.created_at)}</td>
+                                        <td>
+                                            <button class="btn btn-outline btn-sm" onclick="viewUser(${user.id})">View</button>
+                                            ${user.role !== 'admin' ? `
+                                                <button class="btn btn-outline btn-sm" onclick="editUser(${user.id}, '${user.name.replace(/'/g, "\\'")}', '${user.email.replace(/'/g, "\\'")}', '${user.phone || ''}')">Edit</button>
+                                                <button class="btn btn-outline btn-sm" onclick="deleteUser(${user.id})">Delete</button>
+                                            ` : ''}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    container.innerHTML = '<p class="text-center">No users found.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+                document.getElementById('users-container').innerHTML = '<p class="text-center">Error loading users. Please try again.</p>';
+            }
+        }
+
+        // View user details
+        async function viewUser(userId) {
+            try {
+                const response = await fetch(`../routes/index.php/api/admin/users/${userId}`, {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const user = data.data;
+                    alert(`User Details:\n\nName: ${user.name}\nEmail: ${user.email}\nPhone: ${user.phone || 'N/A'}\nRole: ${user.role}\nJoined: ${formatDate(user.created_at)}`);
+                } else {
+                    alert(data.message || 'Failed to load user details');
+                }
+            } catch (error) {
+                console.error('Error loading user:', error);
+                alert('Failed to load user details');
+            }
+        }
+
+        // Edit user
+        async function editUser(userId, currentName, currentEmail, currentPhone) {
+            const newName = prompt('Enter new name:', currentName);
+            if (!newName) return;
+
+            const newEmail = prompt('Enter new email:', currentEmail);
+            const newPhone = prompt('Enter new phone:', currentPhone);
+
+            try {
+                const response = await fetch(`../routes/index.php/api/admin/users/${userId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        name: newName,
+                        email: newEmail,
+                        phone: newPhone
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('User updated successfully!');
+                    loadUsers();
+                } else {
+                    alert(data.message || 'Failed to update user');
+                }
+            } catch (error) {
+                console.error('Error updating user:', error);
+                alert('Failed to update user');
+            }
+        }
+
+        // Delete user
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user? This action cannot be undone.')) return;
+
+            try {
+                const response = await fetch(`../routes/index.php/api/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('User deleted successfully!');
+                    loadUsers();
+                } else {
+                    alert(data.message || 'Failed to delete user');
+                }
+            } catch (error) {
+                console.error('Error deleting user:', error);
+                alert('Failed to delete user');
+            }
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+    </script>
+    <style>
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .role-customer {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .role-designer {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .role-admin {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.85rem;
+        }
+    </style>
+</body>
+</html>

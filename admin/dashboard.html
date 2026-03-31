@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                    <li><a href="users.html">Users</a></li>
+                    <li><a href="categories.html">Categories</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="users.html">Manage Users</a></li>
+                <li><a href="categories.html">Manage Categories</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Admin Dashboard</h1>
+                    <p class="dashboard-subtitle">Welcome back! Here's an overview of the platform</p>
+                </div>
+
+                <!-- Stats -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Total Users</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Designers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Customers</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Categories</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h3 class="card-title">Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-2">
+                            <a href="users.html" class="btn btn-primary">Manage Users</a>
+                            <a href="categories.html" class="btn btn-secondary">Manage Categories</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-2">
+                    <!-- Recent Users -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Users</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- Recent users will be loaded dynamically by JavaScript -->
+                            <p>Loading recent users...</p>
+                        </div>
+                    </div>
+
+                    <!-- Recent Appointments -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Appointments</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- Recent appointments will be loaded dynamically by JavaScript -->
+                            <p>Loading recent appointments...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Platform Statistics -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h3 class="card-title">Platform Statistics</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Platform statistics will be loaded dynamically by JavaScript -->
+                        <p>Loading platform statistics...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                
+                
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+<script src="../assets/js/app.js"></script>
+</body>
+</html>

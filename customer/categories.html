@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="categories.html" class="active">Categories</a></li>
+                    <li><a href="designers.html">Designers</a></li>
+                    <li><a href="appointments.html">My Appointments</a></li>
+                    <li><a href="notifications.html">Notifications <span id="notification-badge" class="badge" style="display: none;">0</span></a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="categories.html" class="active">Categories</a></li>
+                <li><a href="designers.html">Browse Designers</a></li>
+                <li><a href="booking.html">Book Appointment</a></li>
+                <li><a href="appointments.html">My Appointments</a></li>
+                <li><a href="notifications.html">Notifications</a></li>
+                <li><a href="profile.html">My Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Fashion Categories</h1>
+                    <p class="dashboard-subtitle">Browse designers by category</p>
+                </div>
+
+                <!-- Categories Grid -->
+                <div class="grid grid-3 categories-grid" id="categories-container">
+                    <!-- Categories will be loaded dynamically by JavaScript -->
+                    <p>Loading categories...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Load categories on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+            loadNotificationCount();
+        });
+
+        // Load categories
+        async function loadCategories() {
+            try {
+                console.log('Loading categories from API...');
+                const response = await API.getCategories();
+                console.log('API Response:', response);
+
+                const container = document.getElementById('categories-container');
+
+                if (response.success && response.categories.length > 0) {
+                    console.log('Categories received:', response.categories);
+                    container.innerHTML = response.categories.map(category => `
+                        <div class="category-card" onclick="viewCategoryDesigners(${category.id}, '${category.category_name.replace(/'/g, "\\'")}')">
+                            <div class="category-icon">${category.icon || '📁'}</div>
+                            <h3>${category.category_name}</h3>
+                            <p class="category-description">${category.description || 'No description available'}</p>
+                            <p class="category-count">${category.designer_count || 0} Designer${category.designer_count !== 1 ? 's' : ''}</p>
+                        </div>
+                    `).join('');
+                    console.log('Categories loaded successfully:', response.categories.length);
+                } else {
+                    console.log('No categories found or success is false');
+                    container.innerHTML = '<p class="text-center">No categories found.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                document.getElementById('categories-container').innerHTML = '<p class="text-center">Error loading categories. Please try again.</p>';
+            }
+        }
+
+        // Load notification count
+        async function loadNotificationCount() {
+            try {
+                const response = await fetch('../routes/index.php/api/notifications/count', {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const badge = document.getElementById('notification-badge');
+                    if (data.data.unread > 0) {
+                        badge.textContent = data.data.unread;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading notification count:', error);
+            }
+        }
+
+        // View designers by category
+        function viewCategoryDesigners(categoryId, categoryName) {
+            window.location.href = `designers.html?category=${categoryId}`;
+        }
+    </script>
+    <style>
+        .category-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #eee;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .category-card h3 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary-color);
+        }
+
+        .category-description {
+            color: var(--dark-gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .category-count {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .badge {
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            margin-left: 0.25rem;
+        }
+    </style>
+</body>
+</html>

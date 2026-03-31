@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Requests - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="requests.html" class="active">Requests</a></li>
+                    <li><a href="availability.html">Availability</a></li>
+                    <li><a href="designs.html">Designs</a></li>
+                    <li><a href="notifications.html">Notifications <span id="notification-badge" class="badge" style="display: none;">0</span></a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="requests.html" class="active">Appointment Requests</a></li>
+                <li><a href="availability.html">Manage Availability</a></li>
+                <li><a href="designs.html">My Designs</a></li>
+                <li><a href="notifications.html">Notifications</a></li>
+                <li><a href="profile.html">My Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Appointment Requests</h1>
+                    <p class="dashboard-subtitle">Manage incoming appointment requests from customers</p>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary" onclick="loadRequests('all')">All Requests</button>
+                            <button class="btn btn-outline" onclick="loadRequests('pending')">Pending</button>
+                            <button class="btn btn-outline" onclick="loadRequests('accepted')">Accepted</button>
+                            <button class="btn btn-outline" onclick="loadRequests('rejected')">Rejected</button>
+                            <button class="btn btn-outline" onclick="loadRequests('completed')">Completed</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Requests Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Request List</h3>
+                    </div>
+                    <div class="card-body requests-list" id="requests-container">
+                        <!-- Requests will be loaded dynamically by JavaScript -->
+                        <p>Loading requests...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Load requests on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRequests('all');
+            loadNotificationCount();
+        });
+
+        // Load requests
+        async function loadRequests(status = 'all') {
+            try {
+                let url = '../routes/index.php/api/appointments';
+                if (status !== 'all') {
+                    url += `?status=${status}`;
+                }
+
+                const response = await fetch(url, {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                const container = document.getElementById('requests-container');
+
+                if (data.success && data.data.length > 0) {
+                    container.innerHTML = `
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Service</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.data.map(appointment => `
+                                    <tr>
+                                        <td>
+                                            <strong>${appointment.customer_name}</strong><br>
+                                            <small>${appointment.customer_email}</small><br>
+                                            <small>${appointment.customer_phone || 'No phone'}</small>
+                                        </td>
+                                        <td>${appointment.service_type}</td>
+                                        <td>${formatDate(appointment.appointment_date)}</td>
+                                        <td>${formatTime(appointment.appointment_time)}</td>
+                                        <td>
+                                            <span class="status-badge status-${appointment.status}">
+                                                ${appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            ${appointment.status === 'pending' ? `
+                                                <button class="btn btn-primary btn-sm" onclick="acceptAppointment(${appointment.id})">Accept</button>
+                                                <button class="btn btn-outline btn-sm" onclick="rejectAppointment(${appointment.id})">Reject</button>
+                                            ` : ''}
+                                            ${appointment.status === 'accepted' ? `
+                                                <button class="btn btn-primary btn-sm" onclick="completeAppointment(${appointment.id})">Complete</button>
+                                            ` : ''}
+                                            ${appointment.notes ? `
+                                                <button class="btn btn-outline btn-sm" onclick="viewNotes('${appointment.notes.replace(/'/g, "\\'")}')">View Notes</button>
+                                            ` : ''}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    container.innerHTML = '<p class="text-center">No appointment requests found.</p>';
+                }
+            } catch (error) {
+                console.error('Error loading requests:', error);
+                document.getElementById('requests-container').innerHTML = '<p class="text-center">Error loading requests. Please try again.</p>';
+            }
+        }
+
+        // Load notification count
+        async function loadNotificationCount() {
+            try {
+                const response = await fetch('../routes/index.php/api/notifications/count', {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    const badge = document.getElementById('notification-badge');
+                    if (data.data.unread > 0) {
+                        badge.textContent = data.data.unread;
+                        badge.style.display = 'inline';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading notification count:', error);
+            }
+        }
+
+        // Accept appointment
+        async function acceptAppointment(appointmentId) {
+            if (!confirm('Are you sure you want to accept this appointment?')) return;
+
+            try {
+                const response = await fetch(`../routes/index.php/api/appointments/${appointmentId}/accept`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Appointment accepted successfully!');
+                    loadRequests('all');
+                } else {
+                    alert(data.message || 'Failed to accept appointment');
+                }
+            } catch (error) {
+                console.error('Error accepting appointment:', error);
+                alert('Failed to accept appointment');
+            }
+        }
+
+        // Reject appointment
+        async function rejectAppointment(appointmentId) {
+            if (!confirm('Are you sure you want to reject this appointment?')) return;
+
+            try {
+                const response = await fetch(`../routes/index.php/api/appointments/${appointmentId}/reject`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Appointment rejected successfully!');
+                    loadRequests('all');
+                } else {
+                    alert(data.message || 'Failed to reject appointment');
+                }
+            } catch (error) {
+                console.error('Error rejecting appointment:', error);
+                alert('Failed to reject appointment');
+            }
+        }
+
+        // Complete appointment
+        async function completeAppointment(appointmentId) {
+            if (!confirm('Are you sure you want to mark this appointment as completed?')) return;
+
+            try {
+                const response = await fetch(`../routes/index.php/api/appointments/${appointmentId}/complete`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Appointment marked as completed!');
+                    loadRequests('all');
+                } else {
+                    alert(data.message || 'Failed to complete appointment');
+                }
+            } catch (error) {
+                console.error('Error completing appointment:', error);
+                alert('Failed to complete appointment');
+            }
+        }
+
+        // View notes
+        function viewNotes(notes) {
+            alert('Customer Notes:\n\n' + notes);
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        // Format time
+        function formatTime(timeString) {
+            const [hours, minutes] = timeString.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const hour12 = hour % 12 || 12;
+            return `${hour12}:${minutes} ${ampm}`;
+        }
+    </script>
+    <style>
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-accepted {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-completed {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-cancelled {
+            background-color: #e2e3e5;
+            color: #383d41;
+        }
+
+        .badge {
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.75rem;
+            margin-left: 0.25rem;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.85rem;
+        }
+    </style>
+</body>
+</html>

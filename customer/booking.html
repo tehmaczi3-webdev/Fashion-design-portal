@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="categories.html">Categories</a></li>
+                    <li><a href="designers.html">Designers</a></li>
+                    <li><a href="appointments.html">My Appointments</a></li>
+                    <li><a href="profile.html">Profile</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="categories.html">Categories</a></li>
+                <li><a href="designers.html">Browse Designers</a></li>
+                <li><a href="booking.html" class="active">Book Appointment</a></li>
+                <li><a href="appointments.html">My Appointments</a></li>
+                <li><a href="profile.html">My Profile</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Book an Appointment</h1>
+                    <p class="dashboard-subtitle">Schedule a meeting with your chosen designer</p>
+                </div>
+
+                <div class="grid grid-2">
+                    <!-- Booking Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Appointment Details</h3>
+                        </div>
+                        <div class="card-body">
+                            <form action="#" method="POST">
+                                <div class="form-group">
+                                    <label for="designer">Select Designer</label>
+                                    <select id="designer" name="designer" class="form-control" required>
+                                        <option value="">Choose a designer</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group" id="designsGroup" style="display: none;">
+                                    <label for="design">Select Design (Optional)</label>
+                                    <select id="design" name="design" class="form-control">
+                                        <option value="">Choose a design</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="service-type">Service Type</label>
+                                    <select id="service-type" name="service-type" class="form-control" required>
+                                        <option value="">Select a service</option>
+                                        <option value="consultation">Design Consultation</option>
+                                        <option value="fitting">Fitting Session</option>
+                                        <option value="measurement">Measurement</option>
+                                        <option value="custom-order">Custom Order Discussion</option>
+                                        <option value="alteration">Alteration Request</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="appointment-date">Preferred Date</label>
+                                    <input type="date" id="appointment-date" name="appointment-date" class="form-control" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="appointment-time">Preferred Time</label>
+                                    <select id="appointment-time" name="appointment-time" class="form-control" required>
+                                        <option value="">Select a time slot</option>
+                                        <option value="09:00">9:00 AM</option>
+                                        <option value="10:00">10:00 AM</option>
+                                        <option value="11:00">11:00 AM</option>
+                                        <option value="12:00">12:00 PM</option>
+                                        <option value="13:00">1:00 PM</option>
+                                        <option value="14:00">2:00 PM</option>
+                                        <option value="15:00">3:00 PM</option>
+                                        <option value="16:00">4:00 PM</option>
+                                        <option value="17:00">5:00 PM</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="notes">Additional Notes</label>
+                                    <textarea id="notes" name="notes" class="form-control" rows="4" placeholder="Describe your requirements, style preferences, or any specific details..."></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="phone">Contact Phone</label>
+                                    <input type="tel" id="phone" name="phone" class="form-control" placeholder="Enter your phone number" required>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Book Appointment</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Booking Info -->
+                    <div>
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <h3 class="card-title">Booking Information</h3>
+                            </div>
+                            <div class="card-body">
+                                <ul style="list-style: disc; padding-left: 1.5rem; color: var(--dark-gray);">
+                                    <li style="margin-bottom: 0.5rem;">Appointments are subject to designer availability</li>
+                                    <li style="margin-bottom: 0.5rem;">You will receive a confirmation email once approved</li>
+                                    <li style="margin-bottom: 0.5rem;">Please arrive 10 minutes before your scheduled time</li>
+                                    <li style="margin-bottom: 0.5rem;">Cancellations must be made 24 hours in advance</li>
+                                    <li style="margin-bottom: 0.5rem;">Bring any reference images or inspiration for your design</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Selected Designer</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex align-center gap-2 mb-2">
+                                    <div class="designer-avatar" style="width: 60px; height: 60px; font-size: 1.5rem;">👩</div>
+                                    <div>
+                                        <h4 id="selected-designer-name" style="color: var(--primary-color);">Select a Designer</h4>
+                                        <p id="selected-designer-specialty" style="color: var(--dark-gray); font-size: 0.9rem;">Choose from the dropdown</p>
+                                    </div>
+                                </div>
+                                <p id="selected-designer-info" style="color: var(--dark-gray); font-size: 0.9rem; margin-bottom: 1rem;">
+                                    📍 Location<br>
+                                    ⏰ Availability<br>
+                                    ⭐ Rating
+                                </p>
+                                <div class="d-flex gap-2" style="flex-direction: column;">
+                                    <a id="view-profile-btn" href="#" class="btn btn-outline" style="width: 100%;">View Profile</a>
+                                    <a href="designers.html" class="btn btn-outline" style="width: 100%;">Change Designer</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                
+                
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Store designers data for later use
+        let designersData = [];
+
+        // Load designers on page load
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadDesigners();
+            
+            // Check if designer is pre-selected from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const designerId = urlParams.get('designer');
+            if (designerId) {
+                document.getElementById('designer').value = designerId;
+                await loadDesignerDesigns(designerId);
+                document.getElementById('view-profile-btn').href = `designer-profile.html?id=${designerId}`;
+                updateSelectedDesignerCard(designerId);
+            }
+        });
+
+        // Load designers for dropdown
+        async function loadDesigners() {
+            try {
+                const response = await fetch('../routes/index.php/api/designers');
+                const data = await response.json();
+                
+                if (data.success) {
+                    designersData = data.data; // Store designers data
+                    const designerSelect = document.getElementById('designer');
+                    data.data.forEach(designer => {
+                        const option = document.createElement('option');
+                        option.value = designer.id;
+                        option.textContent = designer.name + ' - ' + designer.specialty;
+                        designerSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading designers:', error);
+            }
+        }
+
+        // Load designer's designs when designer is selected
+        document.getElementById('designer').addEventListener('change', async function() {
+            const designerId = this.value;
+            if (designerId) {
+                await loadDesignerDesigns(designerId);
+                document.getElementById('view-profile-btn').href = `designer-profile.html?id=${designerId}`;
+                updateSelectedDesignerCard(designerId);
+            } else {
+                document.getElementById('designsGroup').style.display = 'none';
+                document.getElementById('view-profile-btn').href = '#';
+                resetSelectedDesignerCard();
+            }
+        });
+
+        // Load designer's designs
+        async function loadDesignerDesigns(designerId) {
+            try {
+                const response = await fetch(`../routes/index.php/api/designers/${designerId}`);
+                const data = await response.json();
+                
+                if (data.success && data.data.designs && data.data.designs.length > 0) {
+                    const designSelect = document.getElementById('design');
+                    designSelect.innerHTML = '<option value="">Choose a design</option>';
+                    
+                    data.data.designs.forEach(design => {
+                        const option = document.createElement('option');
+                        option.value = design.id;
+                        option.textContent = design.title + ' - $' + parseFloat(design.price).toFixed(2);
+                        designSelect.appendChild(option);
+                    });
+                    
+                    document.getElementById('designsGroup').style.display = 'block';
+                } else {
+                    document.getElementById('designsGroup').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading designs:', error);
+                document.getElementById('designsGroup').style.display = 'none';
+            }
+        }
+
+        // Update selected designer card
+        function updateSelectedDesignerCard(designerId) {
+            const designer = designersData.find(d => d.id == designerId);
+            if (designer) {
+                // Update designer name
+                document.getElementById('selected-designer-name').textContent = designer.name;
+                // Update specialty
+                document.getElementById('selected-designer-specialty').textContent = designer.specialty || 'Fashion Designer';
+                // Update location and info
+                document.getElementById('selected-designer-info').innerHTML = 
+                    `📍 ${designer.location || 'Location not specified'}<br>` +
+                    `⏰ Available: Check profile for hours<br>` +
+                    `⭐ ${designer.rating || '0.00'} Rating`;
+            }
+        }
+
+        // Reset selected designer card to default
+        function resetSelectedDesignerCard() {
+            document.getElementById('selected-designer-name').textContent = 'Select a Designer';
+            document.getElementById('selected-designer-specialty').textContent = 'Choose from the dropdown';
+            document.getElementById('selected-designer-info').innerHTML = 
+                '📍 Location<br>' +
+                '⏰ Availability<br>' +
+                '⭐ Rating';
+        }
+
+        // Handle booking form submission
+        document.querySelector('form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                designer_id: document.getElementById('designer').value,
+                design_id: document.getElementById('design').value || null,
+                service_type: document.getElementById('service-type').value,
+                appointment_date: document.getElementById('appointment-date').value,
+                appointment_time: document.getElementById('appointment-time').value,
+                notes: document.getElementById('notes').value,
+                phone: document.getElementById('phone').value
+            };
+            
+            try {
+                const response = await fetch('../routes/index.php/api/appointments', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Appointment booked successfully!');
+                    window.location.href = 'appointments.html';
+                } else {
+                    alert(data.message || 'Failed to book appointment');
+                }
+            } catch (error) {
+                console.error('Error booking appointment:', error);
+                alert('Failed to book appointment');
+            }
+        });
+    </script>
+</body>
+</html>

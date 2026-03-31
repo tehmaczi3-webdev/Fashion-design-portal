@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Categories - Fashion Connect</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">Fashion<span>Connect</span></div>
+                <ul class="nav-links">
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="users.html">Users</a></li>
+                    <li><a href="categories.html" class="active">Categories</a></li>
+                    <li><a href="../login.html">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Layout -->
+    <div class="layout-with-sidebar">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="users.html">Manage Users</a></li>
+                <li><a href="categories.html" class="active">Manage Categories</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-title">Manage Categories</h1>
+                    <p class="dashboard-subtitle">Add, edit, or remove fashion categories</p>
+                </div>
+
+                <!-- Add New Category -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h3 class="card-title">Add New Category</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="add-category-form">
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label for="category-name">Category Name</label>
+                                    <input type="text" id="category-name" name="category-name" class="form-control" placeholder="Enter category name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="category-icon">Category Icon (Emoji)</label>
+                                    <input type="text" id="category-icon" name="category-icon" class="form-control" placeholder="e.g., 👔, 👗, 👶" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="category-description">Description</label>
+                                <textarea id="category-description" name="category-description" class="form-control" rows="3" placeholder="Enter category description"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Category</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Categories Table -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Category List</h3>
+                    </div>
+                    <div class="card-body categories-list" id="categories-container">
+                        <!-- Categories will be loaded dynamically by JavaScript -->
+                        <p>Loading categories...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2026 Fashion Connect. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Load categories on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCategories();
+        });
+
+        // Load categories
+        async function loadCategories() {
+            try {
+                const response = await fetch('../routes/index.php/api/categories', {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                const container = document.getElementById('categories-container');
+
+                if (data.success && data.categories.length > 0) {
+                    container.innerHTML = `
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Icon</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Designers</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.categories.map(category => `
+                                    <tr>
+                                        <td>${category.icon || '📁'}</td>
+                                        <td><strong>${category.category_name}</strong></td>
+                                        <td>${category.description || 'No description'}</td>
+                                        <td>${category.designer_count || 0}</td>
+                                        <td>
+                                            <button class="btn btn-outline btn-sm" onclick="editCategory(${category.id}, '${category.category_name.replace(/'/g, "\\'")}', '${(category.description || '').replace(/'/g, "\\'")}', '${category.icon || ''}')">Edit</button>
+                                            <button class="btn btn-outline btn-sm" onclick="deleteCategory(${category.id})">Delete</button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                } else {
+                    container.innerHTML = '<p class="text-center">No categories found. Add your first category above!</p>';
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                document.getElementById('categories-container').innerHTML = '<p class="text-center">Error loading categories. Please try again.</p>';
+            }
+        }
+
+        // Handle add category form submission
+        document.getElementById('add-category-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = {
+                category_name: document.getElementById('category-name').value,
+                description: document.getElementById('category-description').value,
+                icon: document.getElementById('category-icon').value
+            };
+
+            try {
+                const response = await fetch('../routes/index.php/api/categories', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Category added successfully!');
+                    document.getElementById('add-category-form').reset();
+                    loadCategories();
+                } else {
+                    alert(data.message || 'Failed to add category');
+                }
+            } catch (error) {
+                console.error('Error adding category:', error);
+                alert('Failed to add category');
+            }
+        });
+
+        // Edit category
+        async function editCategory(categoryId, currentName, currentDescription, currentIcon) {
+            const newName = prompt('Enter new category name:', currentName);
+            if (!newName) return;
+
+            const newDescription = prompt('Enter new description:', currentDescription);
+            const newIcon = prompt('Enter new icon (emoji):', currentIcon);
+
+            try {
+                const response = await fetch(`../routes/index.php/api/categories/${categoryId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        category_name: newName,
+                        description: newDescription,
+                        icon: newIcon
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Category updated successfully!');
+                    loadCategories();
+                } else {
+                    alert(data.message || 'Failed to update category');
+                }
+            } catch (error) {
+                console.error('Error updating category:', error);
+                alert('Failed to update category');
+            }
+        }
+
+        // Delete category
+        async function deleteCategory(categoryId) {
+            if (!confirm('Are you sure you want to delete this category? This action cannot be undone.')) return;
+
+            try {
+                const response = await fetch(`../routes/index.php/api/categories/${categoryId}`, {
+                    method: 'DELETE',
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Category deleted successfully!');
+                    loadCategories();
+                } else {
+                    alert(data.message || 'Failed to delete category');
+                }
+            } catch (error) {
+                console.error('Error deleting category:', error);
+                alert('Failed to delete category');
+            }
+        }
+    </script>
+    <style>
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.85rem;
+        }
+    </style>
+</body>
+</html>

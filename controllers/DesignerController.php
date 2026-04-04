@@ -13,11 +13,12 @@ class DesignerController {
      * Get all designers
      * @param int $categoryId Filter by category (optional)
      * @param string $location Filter by location (optional)
+     * @param string $search Search keyword (optional)
      * @return array Response with designers list
      */
-    public static function getAll($categoryId = null, $location = null) {
+    public static function getAll($categoryId = null, $location = null, $search = null) {
         try {
-            $designers = DesignerModel::getAll($categoryId, $location);
+            $designers = DesignerModel::getAll($categoryId, $location, $search);
             
             // Add categories, availability, and designs for each designer
             foreach ($designers as &$designer) {
@@ -149,6 +150,86 @@ class DesignerController {
         } catch (Exception $e) {
             error_log("DesignerController::updateProfile Error: " . $e->getMessage());
             return ['success' => false, 'message' => 'Failed to update profile'];
+        }
+    }
+    
+    /**
+     * Upload designer profile image
+     * @param array $files Uploaded files
+     * @return array Response with success status and message
+     */
+    public static function uploadProfileImage($files) {
+        try {
+            if (!AuthController::requireAuth('designer')) {
+                return ['success' => false, 'message' => 'Designer access required'];
+            }
+            
+            $userId = AuthController::getUserId();
+            $designer = DesignerModel::getByUserId($userId);
+            
+            if (!$designer) {
+                return ['success' => false, 'message' => 'Designer profile not found'];
+            }
+            
+            // Validate file was uploaded
+            if (!isset($files['profile_image']) || $files['profile_image']['error'] !== UPLOAD_ERR_OK) {
+                return ['success' => false, 'message' => 'No image uploaded or upload failed'];
+            }
+            
+            $file = $files['profile_image'];
+            
+            // Validate file type (security: prevent executable uploads)
+            $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+            $fileType = mime_content_type($file['tmp_name']);
+            if (!in_array($fileType, $allowedTypes)) {
+                return ['success' => false, 'message' => 'Invalid file type. Only JPG, PNG, GIF, and WebP are allowed.'];
+            }
+            
+            // Validate file size (max 2MB)
+            $maxSize = 2 * 1024 * 1024; // 2MB
+            if ($file['size'] > $maxSize) {
+                return ['success' => false, 'message' => 'File size exceeds 2MB limit'];
+            }
+            
+            // Use absolute path to uploads directory at project root
+            $projectRoot = dirname(__DIR__);
+            $uploadDir = $projectRoot . '/uploads/profile_images/';
+            
+            // Create directory if it doesn't exist
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            
+            // Generate unique filename with timestamp and designer ID
+            $fileExtension = pathinfo($file['name'], PATHINFO_EXTENSION);
+            $safeName = preg_replace('/[^a-zA-Z0-9_-]/', '_', $designer['name'] ?? 'designer');
+            $fileName = time() . '_' . $designer['id'] . '_' . $safeName . '.' . $fileExtension;
+            $filePath = $uploadDir . $fileName;
+            
+            // Move uploaded file
+            if (!move_uploaded_file($file['tmp_name'], $filePath)) {
+                error_log("Failed to move uploaded profile image to: " . $filePath);
+                return ['success' => false, 'message' => 'Failed to save image'];
+            }
+            
+            // Store relative path in database (relative to project root)
+            $relativePath = 'uploads/profile_images/' . $fileName;
+            
+            // Update designer profile with new image path
+            $updateData = ['profile_image' => $relativePath];
+            DesignerModel::update($designer['id'], $updateData);
+            
+            error_log("Profile image uploaded: " . $fileName);
+            
+            return [
+                'success' => true,
+                'message' => 'Profile image uploaded successfully',
+                'profile_image' => $relativePath
+            ];
+            
+        } catch (Exception $e) {
+            error_log("DesignerController::uploadProfileImage Error: " . $e->getMessage());
+            return ['success' => false, 'message' => 'Failed to upload profile image'];
         }
     }
     
@@ -319,24 +400,53 @@ class DesignerController {
                 return ['success' => false, 'message' => 'Image upload failed'];
             }
             
-            $uploadDir = 'uploads/designs/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0777, true);
+            // Validate file type (security: prevent executable uploads)
+            $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            $fileType = mime_content_type($file['image']['tmp_name']);
+            if (!in_array($fileType, $allowedTypes)) {
+                return ['success' => false, 'message' => 'Invalid file type. Only JPG, PNG, and GIF are allowed.'];
             }
             
-            $fileName = uniqid() . '_' . basename($file['image']['name']);
+            // Validate file size (max 5MB)
+            $maxSize = 5 * 1024 * 1024; // 5MB
+            if ($file['image']['size'] > $maxSize) {
+                return ['success' => false, 'message' => 'File size exceeds 5MB limit'];
+            }
+            
+            // Use absolute path to uploads directory at project root
+            $projectRoot = dirname(__DIR__); // Go up one level from controllers/
+            $uploadDir = $projectRoot . '/uploads/designs/';
+            
+            // Create directory if it doesn't exist
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+            
+            // Generate unique filename with timestamp
+            $fileExtension = pathinfo($file['image']['name'], PATHINFO_EXTENSION);
+            $fileName = time() . '_' . bin2hex(random_bytes(8)) . '.' . $fileExtension;
             $filePath = $uploadDir . $fileName;
             
+            // Move uploaded file
             if (!move_uploaded_file($file['image']['tmp_name'], $filePath)) {
+                error_log("Failed to move uploaded file to: " . $filePath);
                 return ['success' => false, 'message' => 'Failed to save image'];
             }
+            
+            // Store relative path in database (relative to project root)
+            $relativePath = 'uploads/designs/' . $fileName;
+            
+            // Log upload details for debugging
+            error_log("Design image uploaded: " . $fileName);
+            error_log("Saved to: " . $filePath);
+            error_log("Database path: " . $relativePath);
             
             // Create design
             $designData = [
                 'designer_id' => $designer['id'],
                 'title' => $data['title'],
                 'description' => $data['description'] ?? null,
-                'image_path' => $filePath,
+                'image_path' => $relativePath,
                 'category_id' => $data['category_id'] ?? null,
                 'price' => $data['price'] ?? null
             ];

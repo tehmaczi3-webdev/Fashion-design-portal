@@ -322,6 +322,46 @@ textarea.form-control {
     min-height: 100px;
 }
 
+/* Password Toggle */
+.password-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-input-wrapper .form-control {
+    padding-right: 40px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    color: var(--dark-gray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.3s ease;
+}
+
+.password-toggle:hover {
+    color: var(--secondary-color);
+}
+
+.password-toggle:focus {
+    outline: 2px solid var(--secondary-color);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+.password-toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
 /* Checkbox and Radio */
 .checkbox-group,
 .radio-group {
@@ -349,7 +389,8 @@ textarea.form-control {
     overflow-x: auto;
 }
 
-table {
+table,
+.table {
     width: 100%;
     border-collapse: collapse;
     background-color: var(--white);
@@ -412,6 +453,20 @@ tbody tr:hover {
 .badge-info {
     background-color: #d1ecf1;
     color: #0c5460;
+}
+
+.badge-secondary {
+    background-color: #e2e3e5;
+    color: #383d41;
+}
+
+/* Text Utilities */
+.text-muted {
+    color: var(--dark-gray);
+}
+
+.text-danger {
+    color: var(--accent-color);
 }
 
 /* Dashboard */
@@ -852,5 +907,508 @@ footer {
 
     .availability-grid {
         grid-template-columns: 1fr !important;
+    }
+}
+
+/* ============================================
+   RESPONSIVE ENHANCEMENTS - PHASE 1-7
+   ============================================
+   
+   This section adds comprehensive responsive
+   improvements without modifying existing styles.
+   ============================================ */
+
+/* Phase 1: Global CSS Foundation */
+html {
+    overflow-x: hidden;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+img,
+video {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Ensure all media is fluid */
+iframe,
+embed,
+object {
+    max-width: 100%;
+}
+
+/* Phase 2: Flexible Layout Systems */
+/* Make all containers flexible */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+/* Ensure flex containers wrap properly */
+.d-flex {
+    flex-wrap: wrap;
+}
+
+/* Make grid containers more flexible */
+.grid {
+    width: 100%;
+}
+
+/* Phase 3: Responsive Breakpoints & Typography */
+/* Mobile-first base styles */
+@media (max-width: 480px) {
+    /* Typography adjustments */
+    h1 {
+        font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+    
+    h2 {
+        font-size: clamp(1.25rem, 4vw, 1.75rem);
+    }
+    
+    h3 {
+        font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+    }
+    
+    /* Container adjustments */
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    
+    /* Hero section */
+    .hero {
+        padding: 2rem 0;
+    }
+    
+    .hero h1 {
+        font-size: 1.75rem;
+    }
+    
+    .hero p {
+        font-size: 1rem;
+    }
+    
+    /* Cards */
+    .card {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    /* Buttons - ensure touch-friendly size */
+    .btn {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.75rem 1rem;
+    }
+    
+    /* Form elements */
+    .form-control {
+        font-size: 16px; /* Prevents zoom on iOS */
+        padding: 0.75rem;
+    }
+    
+    /* Auth cards */
+    .auth-card {
+        padding: 1.5rem;
+        margin: 1rem;
+    }
+    
+    /* Tables */
+    th,
+    td {
+        padding: 0.5rem 0.25rem;
+        font-size: 0.85rem;
+    }
+    
+    /* Dashboard stats */
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .stat-label {
+        font-size: 0.8rem;
+    }
+    
+    /* Footer */
+    footer {
+        padding: 1.5rem 0;
+    }
+    
+    .footer-content {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .footer-links {
+        flex-direction: column;
+        gap: 1rem;
+    }
+}
+
+/* Tablet breakpoint */
+@media (min-width: 481px) and (max-width: 768px) {
+    /* Typography */
+    .hero h1 {
+        font-size: 2rem;
+    }
+    
+    /* Grid adjustments */
+    .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    /* Dashboard stats */
+    .dashboard-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    /* Buttons */
+    .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    /* Footer */
+    .footer-content {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    
+    .footer-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+/* Small laptop breakpoint */
+@media (min-width: 769px) and (max-width: 1024px) {
+    /* Grid adjustments */
+    .grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    /* Dashboard stats */
+    .dashboard-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Phase 4: Navigation & Sidebar Adaptation */
+/* Mobile navigation */
+@media (max-width: 768px) {
+    nav {
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1rem 0;
+    }
+    
+    .nav-links {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.5rem;
+    }
+    
+    .nav-links li {
+        width: 100%;
+    }
+    
+    .nav-links a {
+        display: block;
+        padding: 0.75rem 1rem;
+        text-align: center;
+        border-radius: 5px;
+        background-color: var(--light-gray);
+    }
+    
+    .nav-links a:hover {
+        background-color: var(--secondary-color);
+        color: var(--white);
+    }
+    
+    .nav-links a.active {
+        background-color: var(--secondary-color);
+        color: var(--white);
+        border-bottom: none;
+    }
+}
+
+/* Sidebar adaptation */
+@media (max-width: 992px) {
+    .layout-with-sidebar {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        width: 100%;
+        padding: 1rem 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0 1rem;
+    }
+    
+    .sidebar-menu li {
+        margin-bottom: 0;
+    }
+    
+    .sidebar-menu a {
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+    }
+    
+    .main-content {
+        padding: 1rem;
+    }
+}
+
+/* Phase 5: Forms & Interactive Elements */
+@media (max-width: 768px) {
+    /* Form inputs full width */
+    .form-control {
+        width: 100%;
+    }
+    
+    /* Ensure touch-friendly targets */
+    .btn {
+        min-height: 44px;
+        padding: 0.75rem 1rem;
+    }
+    
+    /* Stack form groups on mobile */
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    
+    /* Checkbox and radio groups */
+    .checkbox-group,
+    .radio-group {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    
+    /* Appointment cards */
+    .appointment-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .appointment-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+    
+    .appointment-actions .btn {
+        width: 100%;
+    }
+}
+
+/* Phase 6: Data Display Components */
+/* Table responsiveness */
+.table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+    /* Make tables scrollable */
+    table,
+    .table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    
+    thead {
+        display: none;
+    }
+    
+    tbody {
+        display: block;
+    }
+    
+    tr {
+        display: block;
+        margin-bottom: 1rem;
+        border: 1px solid var(--light-gray);
+        border-radius: 5px;
+        padding: 0.5rem;
+    }
+    
+    td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem;
+        border: none;
+        border-bottom: 1px solid var(--light-gray);
+    }
+    
+    td:before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-right: 1rem;
+    }
+    
+    td:last-child {
+        border-bottom: none;
+    }
+}
+
+/* Card layouts */
+@media (max-width: 768px) {
+    .designer-card {
+        flex-direction: column;
+    }
+    
+    .category-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Phase 7: Dashboard & Complex Layouts */
+@media (max-width: 768px) {
+    /* Dashboard header */
+    .dashboard-header {
+        margin-bottom: 1.5rem;
+    }
+    
+    .dashboard-title {
+        font-size: 1.5rem;
+    }
+    
+    .dashboard-subtitle {
+        font-size: 0.9rem;
+    }
+    
+    /* Stats cards */
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .stat-card {
+        padding: 1rem;
+    }
+    
+    .stat-number {
+        font-size: 1.75rem;
+    }
+    
+    /* Quick actions */
+    .card-body .d-flex {
+        flex-direction: column;
+    }
+    
+    .card-body .d-flex .btn {
+        width: 100%;
+    }
+}
+
+/* Large desktop enhancements */
+@media (min-width: 1200px) {
+    .container {
+        max-width: 1400px;
+    }
+    
+    .grid-4 {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    
+    .dashboard-stats {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* Utility classes for responsive design */
+@media (max-width: 768px) {
+    .hide-mobile {
+        display: none !important;
+    }
+    
+    .show-mobile {
+        display: block !important;
+    }
+    
+    .text-center-mobile {
+        text-align: center;
+    }
+    
+    .full-width-mobile {
+        width: 100%;
+    }
+}
+
+@media (min-width: 769px) {
+    .hide-desktop {
+        display: none !important;
+    }
+    
+    .show-desktop {
+        display: block !important;
+    }
+}
+
+/* Ensure no horizontal overflow */
+* {
+    max-width: 100%;
+}
+
+/* Prevent text overflow */
+p, h1, h2, h3, h4, h5, h6, span, a, li {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Better focus states for accessibility */
+@media (max-width: 768px) {
+    .btn:focus,
+    .form-control:focus {
+        outline: 2px solid var(--secondary-color);
+        outline-offset: 2px;
+    }
+}
+
+/* Print styles */
+@media print {
+    .sidebar,
+    nav,
+    footer,
+    .btn {
+        display: none;
+    }
+    
+    .main-content {
+        width: 100%;
+        padding: 0;
     }
 }

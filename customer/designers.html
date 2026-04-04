@@ -95,22 +95,28 @@
     <script>
         // Load categories from database
         async function loadCategories() {
-            try {
-                const response = await fetch('../routes/index.php/api/categories');
-                const data = await response.json();
-                
-                if (data.success) {
-                    const categoryFilter = document.getElementById('categoryFilter');
-                    data.categories.forEach(category => {
-                        const option = document.createElement('option');
-                        option.value = category.id;
-                        option.textContent = category.category_name;
-                        categoryFilter.appendChild(option);
-                    });
+            return new Promise(async (resolve, reject) => {
+                try {
+                    const response = await fetch('../routes/index.php/api/categories');
+                    const data = await response.json();
+                    
+                    if (data.success) {
+                        const categoryFilter = document.getElementById('categoryFilter');
+                        data.categories.forEach(category => {
+                            const option = document.createElement('option');
+                            option.value = category.id;
+                            option.textContent = category.category_name;
+                            categoryFilter.appendChild(option);
+                        });
+                        resolve();
+                    } else {
+                        resolve(); // Resolve anyway to continue
+                    }
+                } catch (error) {
+                    console.error('Error loading categories:', error);
+                    resolve(); // Resolve anyway to continue
                 }
-            } catch (error) {
-                console.error('Error loading categories:', error);
-            }
+            });
         }
 
         // Load designers
@@ -124,18 +130,24 @@
                 if (location) params.append('location', location);
                 
                 if (params.toString()) {
-                    url += '&' + params.toString();
+                    url += '?' + params.toString();
                 }
                 
                 const response = await fetch(url);
                 const data = await response.json();
                 
                 const designersGrid = document.getElementById('designersGrid');
+                const BASE_URL = '/fashion_connect/';
                 
                 if (data.success && data.data.length > 0) {
-                    designersGrid.innerHTML = data.data.map(designer => `
+                    designersGrid.innerHTML = data.data.map(designer => {
+                        const imageUrl = designer.profile_image ? BASE_URL + designer.profile_image : null;
+                        return `
                         <div class="designer-card">
-                            <div class="designer-avatar">${designer.name.charAt(0)}</div>
+                            ${imageUrl ? 
+                                `<img src="${imageUrl}" alt="${designer.name}" class="designer-avatar-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` :
+                                ''}
+                            <div class="designer-avatar" ${imageUrl ? 'style="display:none;"' : ''}>${designer.name.charAt(0)}</div>
                             <h3>${designer.name}</h3>
                             <p class="designer-specialty">${designer.specialty || 'Fashion Designer'}</p>
                             <p class="designer-location">📍 ${designer.location || 'Cameroon'}</p>
@@ -145,7 +157,7 @@
                                 <a href="booking.html?designer=${designer.id}" class="btn btn-primary">Book Appointment</a>
                             </div>
                         </div>
-                    `).join('');
+                    `}).join('');
                 } else {
                     designersGrid.innerHTML = '<p>No designers found matching your criteria.</p>';
                 }
@@ -157,16 +169,40 @@
 
         // Search button click handler
         document.getElementById('searchBtn').addEventListener('click', function() {
+            performSearch();
+        });
+
+        // Enter key support for search input
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // Perform search with current filter values
+        function performSearch() {
             const search = document.getElementById('searchInput').value;
             const categoryId = document.getElementById('categoryFilter').value;
             const location = document.getElementById('locationFilter').value;
             loadDesigners(search, categoryId, location);
+        }
+
+        // Auto-search when category filter changes
+        document.getElementById('categoryFilter').addEventListener('change', function() {
+            performSearch();
+        });
+
+        // Auto-search when location filter changes
+        document.getElementById('locationFilter').addEventListener('change', function() {
+            performSearch();
         });
 
         // Load categories and designers on page load
         document.addEventListener('DOMContentLoaded', function() {
-            loadCategories();
-            loadDesigners();
+            loadCategories().then(() => {
+                // Categories loaded, now search (to ensure category filter is populated)
+                performSearch();
+            });
         });
     </script>
     <style>
@@ -195,6 +231,14 @@
             justify-content: center;
             font-size: 2rem;
             font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+
+        .designer-avatar-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
             margin: 0 auto 1rem;
         }
 

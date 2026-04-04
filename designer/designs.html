@@ -154,7 +154,7 @@
                             <div class="design-info">
                                 <h4>${design.title}</h4>
                                 <p class="design-category">${design.category_name || 'Uncategorized'}</p>
-                                <p class="design-price">$${parseFloat(design.price).toFixed(2)}</p>
+                                <p class="design-price">${parseFloat(design.price).toFixed(2)}</p>
                                 <div class="design-actions">
                                     <button class="btn btn-outline btn-sm" onclick="editDesign(${design.id})">Edit</button>
                                     <button class="btn btn-outline btn-sm" onclick="deleteDesign(${design.id})">Delete</button>

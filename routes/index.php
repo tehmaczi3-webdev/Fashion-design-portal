@@ -250,9 +250,10 @@ try {
     elseif ($path === '/api/designers' && $method === 'GET') {
         loadControllers();
         $params = getParams();
+        $search = $params['search'] ?? null;
         $categoryId = $params['category_id'] ?? null;
         $location = $params['location'] ?? null;
-        $response = DesignerController::getAll($categoryId, $location);
+        $response = DesignerController::getAll($categoryId, $location, $search);
     }
     elseif (preg_match('#^/api/designers/(\d+)$#', $path, $matches) && $method === 'GET') {
         loadControllers();
@@ -265,6 +266,10 @@ try {
     elseif ($path === '/api/designers/profile' && $method === 'PUT') {
         loadControllers();
         $response = DesignerController::updateProfile($input);
+    }
+    elseif ($path === '/api/designers/profile-image' && $method === 'POST') {
+        loadControllers();
+        $response = DesignerController::uploadProfileImage($_FILES);
     }
     elseif ($path === '/api/designers/availability' && $method === 'PUT') {
         loadControllers();
@@ -323,7 +328,7 @@ try {
     }
     elseif ($path === '/api/admin/dashboard' && $method === 'GET') {
         loadControllers();
-        $response = AdminController::getDashboardStats();
+        $response = AdminController::getDashboardData();
     }
     elseif ($path === '/api/admin/appointments' && $method === 'GET') {
         loadControllers();

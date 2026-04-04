@@ -128,7 +128,7 @@ INSERT IGNORE INTO categories (category_name, description, icon, status) VALUES
 
 -- Sample Admin (password: admin123)
 INSERT IGNORE INTO users (name, email, password, role, phone) VALUES
-('Admin', 'admin@fashionconnect.com', '$2y$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin', '+237 600 000 000');
+('Admin', 'admin@fashionconnect.com', '$2y$10$i0S0VtJ70aMdqpTGdxlluuJ9Xzha4qd88qZ/VGjhbdnswQEF7gk5K', 'admin', '+237 600 000 000');
 
 -- Sample Designers (password: password)
 INSERT IGNORE INTO users (name, email, password, role, phone) VALUES

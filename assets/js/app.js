@@ -330,6 +330,42 @@ const API = {
     }
 };
 
+// Admin Navbar Initialization
+function initAdminNavbar() {
+    console.log('Initializing admin navbar...');
+    
+    // Set active link based on current page
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('.nav-links a, .sidebar-menu a');
+    
+    navLinks.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href) {
+            // Check if this link matches the current page
+            if (currentPath.includes(href) || 
+                (href === 'dashboard.html' && currentPath.includes('dashboard.html')) ||
+                (href === 'users.html' && currentPath.includes('users.html')) ||
+                (href === 'categories.html' && currentPath.includes('categories.html'))) {
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        }
+    });
+    
+    // Add click handlers for navigation links
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            // Remove active class from all links
+            navLinks.forEach(l => l.classList.remove('active'));
+            // Add active class to clicked link
+            this.classList.add('active');
+        });
+    });
+    
+    console.log('Admin navbar initialized successfully');
+}
+
 // Page Handlers
 const PageHandlers = {
     // Login page
@@ -458,12 +494,12 @@ const PageHandlers = {
             console.log('Loading appointment stats...');
             const statsResult = await API.getAppointmentStats();
             console.log('Stats result:', statsResult);
-            if (statsResult.success) {
-                const stats = statsResult.stats;
+            if (statsResult && statsResult.success) {
+                const stats = statsResult.data || statsResult.stats;
                 const statNumbers = document.querySelectorAll('.stat-number');
-                if (statNumbers.length >= 4) {
+                if (statNumbers.length >= 4 && stats) {
                     statNumbers[0].textContent = stats.total || 0;
-                    statNumbers[1].textContent = stats.upcoming || 0;
+                    statNumbers[1].textContent = stats.pending || stats.upcoming || 0;
                     statNumbers[2].textContent = stats.completed || 0;
                 }
             }
@@ -562,7 +598,7 @@ const PageHandlers = {
                                     <div style="display: flex; gap: 0.5rem; margin-top: 0.25rem; overflow-x: auto;">
                                         ${designer.designs.slice(0, 3).map(design => `
                                             <div style="min-width: 80px; height: 80px; background: var(--light-gray); border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.7rem; text-align: center; padding: 0.25rem; cursor: pointer;" onclick="viewDesign(${design.id})">
-                                                ${design.image_path ? `<img src="${design.image_path}" style="max-width: 100%; max-height: 60px; border-radius: 4px;">` : `<div style="font-size: 1.5rem;">👗</div>`}
+                                                ${design.image_path ? `<img src="../${design.image_path}" style="max-width: 100%; max-height: 60px; border-radius: 4px;">` : `<div style="font-size: 1.5rem;">👗</div>`}
                                                 <div style="font-size: 0.65rem; margin-top: 0.25rem; color: var(--dark-gray);">${design.title || 'Design'}</div>
                                             </div>
                                         `).join('')}
@@ -727,10 +763,10 @@ const PageHandlers = {
             console.log('Loading appointment stats...');
             const statsResult = await API.getAppointmentStats();
             console.log('Stats result:', statsResult);
-            if (statsResult.success) {
-                const stats = statsResult.stats;
+            if (statsResult && statsResult.success) {
+                const stats = statsResult.data || statsResult.stats;
                 const statNumbers = document.querySelectorAll('.stat-number');
-                if (statNumbers.length >= 4) {
+                if (statNumbers.length >= 4 && stats) {
                     statNumbers[0].textContent = stats.total || 0;
                     statNumbers[1].textContent = stats.pending || 0;
                     statNumbers[2].textContent = stats.accepted || 0;
@@ -742,10 +778,11 @@ const PageHandlers = {
             console.log('Loading pending requests...');
             const pendingResult = await API.getAppointments('pending');
             console.log('Pending result:', pendingResult);
-            if (pendingResult.success) {
+            if (pendingResult && pendingResult.success) {
                 const pendingContainer = document.querySelector('.card-body');
-                if (pendingContainer && pendingResult.appointments.length > 0) {
-                    pendingContainer.innerHTML = pendingResult.appointments.map(apt => `
+                const appointments = pendingResult.data || pendingResult.appointments;
+                if (pendingContainer && appointments && appointments.length > 0) {
+                    pendingContainer.innerHTML = appointments.map(apt => `
                         <div class="appointment-card">
                             <div class="appointment-info">
                                 <h4>${apt.service_type}</h4>
@@ -764,10 +801,11 @@ const PageHandlers = {
             console.log('Loading upcoming appointments...');
             const upcomingResult = await API.getAppointments('accepted');
             console.log('Upcoming result:', upcomingResult);
-            if (upcomingResult.success) {
+            if (upcomingResult && upcomingResult.success) {
                 const upcomingContainer = document.querySelectorAll('.card-body')[1];
-                if (upcomingContainer && upcomingResult.appointments.length > 0) {
-                    upcomingContainer.innerHTML = upcomingResult.appointments.map(apt => `
+                const appointments = upcomingResult.data || upcomingResult.appointments;
+                if (upcomingContainer && appointments && appointments.length > 0) {
+                    upcomingContainer.innerHTML = appointments.map(apt => `
                         <div class="appointment-card">
                             <div class="appointment-info">
                                 <h4>${apt.service_type}</h4>
@@ -911,30 +949,115 @@ const PageHandlers = {
             return;
         }
 
+        // Initialize navbar for admin pages
+        initAdminNavbar();
+
         try {
-            console.log('Loading admin dashboard stats...');
+            console.log('Loading admin dashboard data...');
             const result = await API.getAdminDashboard();
             console.log('Admin dashboard result:', result);
+            
             if (result.success) {
+                // Update statistics
                 const stats = result.stats;
-                const statNumbers = document.querySelectorAll('.stat-number');
-                if (statNumbers.length >= 4) {
-                    statNumbers[0].textContent = stats.total_users || 0;
-                    statNumbers[1].textContent = stats.total_designers || 0;
-                    statNumbers[2].textContent = stats.total_customers || 0;
-                    statNumbers[3].textContent = stats.total_appointments || 0;
+                const totalUsersEl = document.getElementById('total-users');
+                const totalDesignersEl = document.getElementById('total-designers');
+                const totalCustomersEl = document.getElementById('total-customers');
+                const totalAppointmentsEl = document.getElementById('total-appointments');
+                
+                if (totalUsersEl) totalUsersEl.textContent = stats.total_users || 0;
+                if (totalDesignersEl) totalDesignersEl.textContent = stats.total_designers || 0;
+                if (totalCustomersEl) totalCustomersEl.textContent = stats.total_customers || 0;
+                if (totalAppointmentsEl) totalAppointmentsEl.textContent = stats.total_appointments || 0;
+                
+                // Render recent users
+                const recentUsersContainer = document.getElementById('recent-users-container');
+                if (recentUsersContainer) {
+                    if (result.recent_users && result.recent_users.length > 0) {
+                        recentUsersContainer.innerHTML = `
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${result.recent_users.map(user => `
+                                        <tr>
+                                            <td>${user.name}</td>
+                                            <td>${user.email}</td>
+                                            <td><span class="badge badge-${user.role === 'admin' ? 'danger' : user.role === 'designer' ? 'primary' : 'secondary'}">${user.role}</span></td>
+                                            <td>${Utils.formatDate(user.created_at)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
+                    } else {
+                        recentUsersContainer.innerHTML = '<p class="text-muted">No recent users found.</p>';
+                    }
                 }
+                
+                // Render recent appointments
+                const recentAppointmentsContainer = document.getElementById('recent-appointments-container');
+                if (recentAppointmentsContainer) {
+                    if (result.recent_appointments && result.recent_appointments.length > 0) {
+                        recentAppointmentsContainer.innerHTML = `
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Designer</th>
+                                        <th>Date & Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${result.recent_appointments.map(apt => `
+                                        <tr>
+                                            <td>${apt.customer_name}</td>
+                                            <td>${apt.designer_name}</td>
+                                            <td>${Utils.formatDate(apt.appointment_date)} ${Utils.formatTime(apt.appointment_time)}</td>
+                                            <td><span class="badge badge-${apt.status === 'accepted' ? 'success' : apt.status === 'pending' ? 'warning' : apt.status === 'completed' ? 'info' : apt.status === 'rejected' ? 'danger' : 'secondary'}">${apt.status}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
+                    } else {
+                        recentAppointmentsContainer.innerHTML = '<p class="text-muted">No recent appointments found.</p>';
+                    }
+                }
+            } else {
+                Utils.showNotification(result.message || 'Failed to load dashboard data', 'error');
             }
             
             console.log('Admin dashboard initialized successfully');
         } catch (error) {
             console.error('Error loading dashboard:', error);
             Utils.showNotification('Error loading dashboard data. Please refresh the page.', 'error');
+            
+            // Show error state in containers
+            const recentUsersContainer = document.getElementById('recent-users-container');
+            const recentAppointmentsContainer = document.getElementById('recent-appointments-container');
+            
+            if (recentUsersContainer) {
+                recentUsersContainer.innerHTML = '<p class="text-danger">Error loading recent users. Please refresh the page.</p>';
+            }
+            if (recentAppointmentsContainer) {
+                recentAppointmentsContainer.innerHTML = '<p class="text-danger">Error loading recent appointments. Please refresh the page.</p>';
+            }
         }
     },
 
     // Admin Users
     async initAdminUsers() {
+        // Initialize navbar for admin pages
+        initAdminNavbar();
+        
         try {
             const result = await API.getAdminUsers();
             if (result.success) {
@@ -957,6 +1080,22 @@ const PageHandlers = {
         } catch (error) {
             console.error('Error loading users:', error);
         }
+    },
+
+    // Admin Categories
+    async initAdminCategories() {
+        console.log('Initializing admin categories page...');
+        
+        if (!Utils.isLoggedIn() || Utils.getUserRole() !== 'admin') {
+            const basePath = window.location.pathname.replace(/[^/]*$/, '');
+            window.location.href = basePath + 'login.html';
+            return;
+        }
+
+        // Initialize navbar for admin pages
+        initAdminNavbar();
+        
+        console.log('Admin categories page initialized successfully');
     }
 };
 
@@ -1184,6 +1323,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             await PageHandlers.initAdminDashboard();
         } else if (path.includes('admin/users.html')) {
             await PageHandlers.initAdminUsers();
+        } else if (path.includes('admin/categories.html')) {
+            await PageHandlers.initAdminCategories();
         }
     } catch (error) {
         console.error('Page initialization error:', error);
@@ -1199,4 +1340,61 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
         }
     });
+    
+    // Initialize password toggle functionality for all password fields
+    initPasswordToggles();
 });
+
+// Password Show/Hide Toggle Functionality
+function initPasswordToggles() {
+    // Find all password input fields
+    const passwordFields = document.querySelectorAll('input[type="password"]');
+    
+    passwordFields.forEach(field => {
+        // Check if toggle already exists for this field
+        if (field.dataset.hasToggle) return;
+        
+        // Create wrapper for positioning
+        const wrapper = document.createElement('div');
+        wrapper.className = 'password-input-wrapper';
+        
+        // Insert wrapper before the field
+        field.parentNode.insertBefore(wrapper, field);
+        wrapper.appendChild(field);
+        
+        // Create toggle button with SVG icons
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'password-toggle';
+        toggleBtn.setAttribute('aria-label', 'Toggle password visibility');
+        toggleBtn.setAttribute('aria-pressed', 'false');
+        toggleBtn.innerHTML = `
+            <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+        `;
+        
+        // Add click handler
+        toggleBtn.addEventListener('click', function() {
+            if (field.type === 'password') {
+                field.type = 'text';
+                toggleBtn.querySelector('.eye-open').style.display = 'none';
+                toggleBtn.querySelector('.eye-closed').style.display = 'block';
+                toggleBtn.setAttribute('aria-pressed', 'true');
+            } else {
+                field.type = 'password';
+                toggleBtn.querySelector('.eye-open').style.display = 'block';
+                toggleBtn.querySelector('.eye-closed').style.display = 'none';
+                toggleBtn.setAttribute('aria-pressed', 'false');
+            }
+        });
+        
+        wrapper.appendChild(toggleBtn);
+        field.dataset.hasToggle = 'true';
+    });
+}

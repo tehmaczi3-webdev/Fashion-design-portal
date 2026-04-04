@@ -140,12 +140,21 @@
 
                 if (data.success) {
                     const designer = data.data;
+                    const BASE_URL = '/fashion_connect/';
                     
                     // Update page title
                     document.title = `${designer.name} - Fashion Connect`;
                     
-                    // Update header
-                    document.getElementById('designer-avatar').textContent = designer.name.charAt(0);
+                    // Update header - check for profile image
+                    const avatarContainer = document.getElementById('designer-avatar');
+                    if (designer.profile_image) {
+                        const imageUrl = BASE_URL + designer.profile_image;
+                        avatarContainer.innerHTML = `<img src="${imageUrl}" alt="${designer.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                        avatarContainer.style.background = 'transparent';
+                    } else {
+                        avatarContainer.textContent = designer.name.charAt(0);
+                    }
+                    
                     document.getElementById('designer-name').textContent = designer.name;
                     document.getElementById('designer-specialty').textContent = designer.specialty || 'Fashion Designer';
                     document.getElementById('designer-location').textContent = `📍 ${designer.location || 'Cameroon'}`;
@@ -236,7 +245,7 @@
                     <div class="design-info">
                         <h4>${design.title}</h4>
                         <p class="design-category">${design.category_name || 'Uncategorized'}</p>
-                        <p class="design-price">$${parseFloat(design.price || 0).toFixed(2)}</p>
+                        <p class="design-price">${parseFloat(design.price || 0).toFixed(2)}</p>
                         <p class="design-description">${design.description || ''}</p>
                     </div>
                 </div>

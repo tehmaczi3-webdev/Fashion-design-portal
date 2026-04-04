@@ -189,6 +189,46 @@ class AdminController {
     }
     
     /**
+     * Get dashboard data with stats, recent users, and recent appointments
+     * @return array Response with dashboard data
+     */
+    public static function getDashboardData() {
+        try {
+            if (!AuthController::requireAuth('admin')) {
+                return ['success' => false, 'message' => 'Admin access required'];
+            }
+            
+            // Get statistics
+            $totalUsers = UserModel::countByRole('customer') + UserModel::countByRole('designer') + UserModel::countByRole('admin');
+            $totalDesigners = UserModel::countByRole('designer');
+            $totalCustomers = UserModel::countByRole('customer');
+            $totalAppointments = AppointmentModel::count();
+            
+            // Get recent users (last 10)
+            $recentUsers = UserModel::getRecent(10);
+            
+            // Get recent appointments (last 10)
+            $recentAppointments = AppointmentModel::getRecent(10);
+            
+            return [
+                'success' => true,
+                'stats' => [
+                    'total_users' => $totalUsers,
+                    'total_designers' => $totalDesigners,
+                    'total_customers' => $totalCustomers,
+                    'total_appointments' => $totalAppointments
+                ],
+                'recent_users' => $recentUsers,
+                'recent_appointments' => $recentAppointments
+            ];
+            
+        } catch (Exception $e) {
+            error_log("AdminController::getDashboardData Error: " . $e->getMessage());
+            return ['success' => false, 'message' => 'Failed to get dashboard data'];
+        }
+    }
+    
+    /**
      * Get all appointments
      * @param string $status Filter by status (optional)
      * @return array Response with appointments list

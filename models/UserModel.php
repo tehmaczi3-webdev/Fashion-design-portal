@@ -66,7 +66,8 @@ class UserModel {
             if ($role) {
                 return fetchAll("SELECT * FROM users WHERE role = ? ORDER BY created_at DESC", [$role]);
             }
-            return fetchAll("SELECT * FROM users ORDER BY created_at DESC");
+            // By default, exclude admin users - only show customers and designers
+            return fetchAll("SELECT * FROM users WHERE role IN ('customer', 'designer') ORDER BY created_at DESC");
         } catch (PDOException $e) {
             error_log("UserModel::getAll Error: " . $e->getMessage());
             return [];
@@ -173,8 +174,9 @@ class UserModel {
                     [$role, $limit, $offset]
                 );
             }
+            // By default, exclude admin users - only show customers and designers
             return fetchAll(
-                "SELECT * FROM users ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                "SELECT * FROM users WHERE role IN ('customer', 'designer') ORDER BY created_at DESC LIMIT ? OFFSET ?",
                 [$limit, $offset]
             );
         } catch (PDOException $e) {
@@ -199,12 +201,30 @@ class UserModel {
                     [$role, $searchTerm, $searchTerm]
                 );
             }
+            // By default, exclude admin users - only show customers and designers
             return fetchAll(
-                "SELECT * FROM users WHERE name LIKE ? OR email LIKE ? ORDER BY created_at DESC",
+                "SELECT * FROM users WHERE role IN ('customer', 'designer') AND (name LIKE ? OR email LIKE ?) ORDER BY created_at DESC",
                 [$searchTerm, $searchTerm]
             );
         } catch (PDOException $e) {
             error_log("UserModel::search Error: " . $e->getMessage());
+            return [];
+        }
+    }
+    
+    /**
+     * Get recent users
+     * @param int $limit Number of records to fetch
+     * @return array
+     */
+    public static function getRecent($limit = 10) {
+        try {
+            return fetchAll(
+                "SELECT id, name, email, role, created_at FROM users ORDER BY created_at DESC LIMIT ?",
+                [$limit]
+            );
+        } catch (PDOException $e) {
+            error_log("UserModel::getRecent Error: " . $e->getMessage());
             return [];
         }
     }

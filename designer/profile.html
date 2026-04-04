@@ -52,14 +52,16 @@
                             <h3 class="card-title">Profile Picture</h3>
                         </div>
                         <div class="card-body text-center">
-                            <div class="designer-avatar" style="width: 150px; height: 150px; font-size: 4rem; margin: 0 auto 1rem;">👩</div>
-                            <form action="#" method="POST" enctype="multipart/form-data">
+                            <div id="avatar-container" class="designer-avatar" style="width: 150px; height: 150px; font-size: 4rem; margin: 0 auto 1rem;">👩</div>
+                            <div id="avatar-loading" style="display: none;">Uploading...</div>
+                            <form id="profile-image-form" enctype="multipart/form-data">
                                 <div class="form-group">
                                     <label for="profile-picture" class="btn btn-outline" style="cursor: pointer;">Choose Photo</label>
-                                    <input type="file" id="profile-picture" name="profile-picture" accept="image/*" style="display: none;">
+                                    <input type="file" id="profile-picture" name="profile_image" accept="image/jpeg,image/jpg,image/png,image/gif,image/webp" style="display: none;">
                                 </div>
                                 <button type="submit" class="btn btn-primary">Upload Photo</button>
                             </form>
+                            <p id="upload-message" style="margin-top: 0.5rem; font-size: 0.875rem;"></p>
                         </div>
                     </div>
 
@@ -208,31 +210,63 @@
         // Load profile data
         async function loadProfile() {
             try {
-                const response = await fetch('../routes/index.php/api/designers/profile');
+                console.log('Loading designer profile...');
+                const response = await fetch('../routes/index.php/api/designers/profile', {
+                    credentials: 'include'
+                });
+                console.log('Response status:', response.status);
                 const data = await response.json();
+                console.log('API Response:', data);
                 
-                if (data.success) {
-                    const designer = data.designer;
-                    document.getElementById('name').value = designer.name || '';
-                    document.getElementById('email').value = designer.email || '';
-                    document.getElementById('phone').value = designer.phone || '';
-                    document.getElementById('location').value = designer.location || '';
-                    document.getElementById('bio').value = designer.bio || '';
-                    document.getElementById('experience').value = designer.experience || 0;
-                    
-                    // Load categories and select designer's categories
-                    await loadCategories();
-                    
-                    if (designer.categories && designer.categories.length > 0) {
-                        const categoriesSelect = document.getElementById('categories');
-                        designer.categories.forEach(catId => {
-                            const option = categoriesSelect.querySelector(`option[value="${catId}"]`);
-                            if (option) {
-                                option.selected = true;
-                            }
-                        });
-                    }
+                // Validate response structure
+                if (!data) {
+                    console.error('Empty response from API');
+                    return;
                 }
+                
+                if (!data.success) {
+                    console.error('API returned error:', data.message);
+                    alert(data.message || 'Failed to load profile');
+                    return;
+                }
+                
+                // FIXED: API returns 'data' not 'designer' as the key
+                const designer = data.data;
+                
+                if (!designer) {
+                    console.error('Designer data is undefined');
+                    return;
+                }
+                
+                console.log('Designer data:', designer);
+                
+                // Use optional chaining and fallback values for safety
+                document.getElementById('name').value = designer?.name || '';
+                document.getElementById('email').value = designer?.email || '';
+                document.getElementById('phone').value = designer?.phone || '';
+                document.getElementById('location').value = designer?.location || '';
+                document.getElementById('bio').value = designer?.bio || '';
+                document.getElementById('experience').value = designer?.experience || 0;
+                
+                // Load categories and select designer's categories
+                await loadCategories();
+                
+                if (designer.categories && designer.categories.length > 0) {
+                    const categoriesSelect = document.getElementById('categories');
+                    designer.categories.forEach(catId => {
+                        const option = categoriesSelect.querySelector(`option[value="${catId}"]`);
+                        if (option) {
+                            option.selected = true;
+                        }
+                    });
+                }
+                
+                // Update avatar with profile image if exists
+                if (designer.profile_image) {
+                    updateAvatar(designer.profile_image);
+                }
+                
+                console.log('Profile loaded successfully');
             } catch (error) {
                 console.error('Error loading profile:', error);
             }
@@ -288,6 +322,104 @@
             } catch (error) {
                 console.error('Error updating professional information:', error);
                 alert('Failed to update professional information');
+            }
+        });
+
+        // Update avatar display with profile image
+        function updateAvatar(profileImage) {
+            const avatarContainer = document.getElementById('avatar-container');
+            if (profileImage) {
+                // Use consistent BASE_URL pattern
+                const BASE_URL = '/fashion_connect/';
+                const imageUrl = BASE_URL + profileImage;
+                const img = document.createElement('img');
+                img.src = imageUrl;
+                img.alt = 'Profile Image';
+                img.style.cssText = 'width: 100%; height: 100%; object-fit: cover; border-radius: 50%;';
+                img.onerror = function() {
+                    this.style.display = 'none';
+                    avatarContainer.textContent = '👩';
+                };
+                avatarContainer.innerHTML = '';
+                avatarContainer.appendChild(img);
+            }
+        }
+
+        // Handle profile image upload form submission
+        document.getElementById('profile-image-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('profile-picture');
+            const messageEl = document.getElementById('upload-message');
+            const loadingEl = document.getElementById('avatar-loading');
+            const form = this;
+            
+            // Validate file selected
+            if (!fileInput.files || fileInput.files.length === 0) {
+                messageEl.textContent = 'Please select a photo to upload';
+                messageEl.style.color = '#dc3545';
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            
+            // Validate file type
+            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+            if (!allowedTypes.includes(file.type)) {
+                messageEl.textContent = 'Invalid file type. Only JPG, PNG, GIF, and WebP allowed.';
+                messageEl.style.color = '#dc3545';
+                return;
+            }
+            
+            // Validate file size (2MB max)
+            if (file.size > 2 * 1024 * 1024) {
+                messageEl.textContent = 'File size exceeds 2MB limit';
+                messageEl.style.color = '#dc3545';
+                return;
+            }
+            
+            // Show loading state
+            loadingEl.style.display = 'block';
+            form.querySelector('button[type="submit"]').disabled = true;
+            messageEl.textContent = '';
+            
+            // Create FormData and upload
+            const formData = new FormData();
+            formData.append('profile_image', file);
+            
+            try {
+                const response = await fetch('../routes/index.php/api/designers/profile-image', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include'
+                });
+                
+                const data = await response.json();
+                
+                loadingEl.style.display = 'none';
+                form.querySelector('button[type="submit"]').disabled = false;
+                
+                if (data.success) {
+                    messageEl.textContent = 'Profile image uploaded successfully!';
+                    messageEl.style.color = '#28a745';
+                    
+                    // Update avatar display with new image
+                    if (data.profile_image) {
+                        updateAvatar(data.profile_image);
+                    }
+                    
+                    // Reset file input
+                    fileInput.value = '';
+                } else {
+                    messageEl.textContent = data.message || 'Failed to upload image';
+                    messageEl.style.color = '#dc3545';
+                }
+            } catch (error) {
+                loadingEl.style.display = 'none';
+                form.querySelector('button[type="submit"]').disabled = false;
+                messageEl.textContent = 'Error uploading image';
+                messageEl.style.color = '#dc3545';
+                console.error('Upload error:', error);
             }
         });
 

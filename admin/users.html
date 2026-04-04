@@ -88,9 +88,26 @@
 
         // Search button click handler
         document.getElementById('searchBtn').addEventListener('click', function() {
+            performSearch();
+        });
+
+        // Enter key support for search input
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        // Perform search with current filter values
+        function performSearch() {
             const keyword = document.getElementById('searchInput').value;
             const role = document.getElementById('roleFilter').value;
             loadUsers(keyword, role);
+        }
+
+        // Auto-search when role filter changes
+        document.getElementById('roleFilter').addEventListener('change', function() {
+            performSearch();
         });
 
         // Load users
@@ -103,7 +120,7 @@
                 if (role) params.append('role', role);
                 
                 if (params.toString()) {
-                    url += '&' + params.toString();
+                    url += '?' + params.toString();
                 }
 
                 const response = await fetch(url, {

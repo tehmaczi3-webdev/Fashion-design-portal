@@ -67,9 +67,10 @@ class DesignerModel {
      * Get all designers
      * @param int $categoryId Filter by category (optional)
      * @param string $location Filter by location (optional)
+     * @param string $search Search keyword (optional)
      * @return array List of designers
      */
-    public static function getAll($categoryId = null, $location = null) {
+    public static function getAll($categoryId = null, $location = null, $search = null) {
         try {
             $sql = "
                 SELECT d.*, u.name, u.email, u.phone 
@@ -78,6 +79,14 @@ class DesignerModel {
                 WHERE 1=1
             ";
             $params = [];
+            
+            if ($search) {
+                $searchTerm = "%{$search}%";
+                $sql .= " AND (u.name LIKE ? OR d.location LIKE ? OR d.specialty LIKE ?)";
+                $params[] = $searchTerm;
+                $params[] = $searchTerm;
+                $params[] = $searchTerm;
+            }
             
             if ($categoryId) {
                 $sql .= " AND d.id IN (SELECT designer_id FROM designer_categories WHERE category_id = ?)";

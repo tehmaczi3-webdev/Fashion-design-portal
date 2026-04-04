@@ -133,7 +133,9 @@
         // Load user profile data on page load
         document.addEventListener('DOMContentLoaded', async function() {
             try {
-                const response = await fetch('../routes/index.php?route=user-profile');
+                const response = await fetch('../routes/index.php/api/user/profile', {
+                    credentials: 'include'
+                });
                 const data = await response.json();
                 
                 if (data.success) {
@@ -172,11 +174,12 @@
             };
             
             try {
-                const response = await fetch('../routes/index.php?route=update-profile', {
-                    method: 'POST',
+                const response = await fetch('../routes/index.php/api/user/profile', {
+                    method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json'
                     },
+                    credentials: 'include',
                     body: JSON.stringify(formData)
                 });
                 
@@ -224,11 +227,12 @@
             };
             
             try {
-                const response = await fetch('../routes/index.php?route=change-password', {
-                    method: 'POST',
+                const response = await fetch('../routes/index.php/api/user/password', {
+                    method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json'
                     },
+                    credentials: 'include',
                     body: JSON.stringify(formData)
                 });
                 

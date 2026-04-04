@@ -258,6 +258,15 @@
         function updateSelectedDesignerCard(designerId) {
             const designer = designersData.find(d => d.id == designerId);
             if (designer) {
+                // Update designer avatar
+                const avatarContainer = document.querySelector('#selected-designer-info').previousElementSibling.querySelector('.designer-avatar');
+                const BASE_URL = '/fashion_connect/';
+                if (designer.profile_image) {
+                    const imageUrl = BASE_URL + designer.profile_image;
+                    avatarContainer.innerHTML = `<img src="${imageUrl}" alt="${designer.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                } else {
+                    avatarContainer.textContent = designer.name.charAt(0);
+                }
                 // Update designer name
                 document.getElementById('selected-designer-name').textContent = designer.name;
                 // Update specialty
@@ -272,6 +281,8 @@
 
         // Reset selected designer card to default
         function resetSelectedDesignerCard() {
+            const avatarContainer = document.querySelector('#selected-designer-info').previousElementSibling.querySelector('.designer-avatar');
+            avatarContainer.innerHTML = '👩';
             document.getElementById('selected-designer-name').textContent = 'Select a Designer';
             document.getElementById('selected-designer-specialty').textContent = 'Choose from the dropdown';
             document.getElementById('selected-designer-info').innerHTML = 

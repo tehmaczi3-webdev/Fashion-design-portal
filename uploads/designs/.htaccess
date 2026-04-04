@@ -1,0 +1,32 @@
+# Security: Prevent PHP execution in uploads directory
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.phtml$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.php3$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.php4$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.php5$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "\.pht$">
+    Require all denied
+</FilesMatch>
+
+# Allow image files
+<FilesMatch "\.(jpg|jpeg|png|gif|webp)$">
+    Require all granted
+</FilesMatch>
+
+# Disable directory listing
+Options -Indexes

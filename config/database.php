@@ -196,10 +196,23 @@ function updateRecord($table, $data, $where, $whereParams = []) {
         }
         $setClause = implode(', ', $set);
         
-        $sql = "UPDATE {$table} SET {$setClause} WHERE {$where}";
+        // Convert positional parameters (?) to named parameters for consistency
+        $whereNamed = $where;
+        $whereNamedParams = [];
+        $paramIndex = 0;
+        
+        // Replace ? with named parameters
+        while (strpos($whereNamed, '?') !== false) {
+            $paramName = "where_param_{$paramIndex}";
+            $whereNamed = preg_replace('/\?/', ":{$paramName}", $whereNamed, 1);
+            $whereNamedParams[$paramName] = $whereParams[$paramIndex];
+            $paramIndex++;
+        }
+        
+        $sql = "UPDATE {$table} SET {$setClause} WHERE {$whereNamed}";
         
         $stmt = $db->prepare($sql);
-        $stmt->execute(array_merge($data, $whereParams));
+        $stmt->execute(array_merge($data, $whereNamedParams));
         
         return $stmt->rowCount();
     } catch (PDOException $e) {

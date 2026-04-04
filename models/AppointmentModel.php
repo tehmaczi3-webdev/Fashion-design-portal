@@ -286,5 +286,29 @@ class AppointmentModel {
             return [];
         }
     }
+    
+    /**
+     * Get recent appointments
+     * @param int $limit Number of records
+     * @return array
+     */
+    public static function getRecent($limit = 10) {
+        try {
+            return fetchAll("
+                SELECT a.id, a.appointment_date, a.appointment_time, a.status,
+                       customer.name AS customer_name,
+                       designer_user.name AS designer_name
+                FROM appointments a
+                JOIN users customer ON a.customer_id = customer.id
+                JOIN designers d ON a.designer_id = d.id
+                JOIN users designer_user ON d.user_id = designer_user.id
+                ORDER BY a.appointment_date DESC, a.appointment_time DESC
+                LIMIT ?
+            ", [$limit]);
+        } catch (PDOException $e) {
+            error_log("AppointmentModel::getRecent Error: " . $e->getMessage());
+            return [];
+        }
+    }
 }
 ?>

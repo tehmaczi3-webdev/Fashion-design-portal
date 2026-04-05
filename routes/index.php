@@ -5,6 +5,9 @@
  * Returns JSON responses only - no HTML
  */
 
+// Include rate limiting middleware for auth endpoints
+require_once __DIR__ . '/../includes/rate_limiter.php';
+
 // Set headers for JSON response
 header('Content-Type: application/json');
 
@@ -127,19 +130,36 @@ try {
     error_log("API Request: {$method} {$path}");
     
     // AUTH ROUTES
+    // Rate limiting is applied to auth endpoints to prevent brute force attacks
     if ($path === '/api/auth/register' && $method === 'POST') {
+        // Apply rate limiting: 5 requests per minute
+        if (!checkAuthRateLimit('/api/auth/register')) {
+            exit;
+        }
         loadControllers();
         $response = AuthController::register($input);
     }
     elseif ($path === '/api/auth/login' && $method === 'POST') {
+        // Apply rate limiting: 5 requests per minute (prevent brute force)
+        if (!checkAuthRateLimit('/api/auth/login')) {
+            exit;
+        }
         loadControllers();
         $response = AuthController::login($input);
     }
     elseif ($path === '/api/auth/logout' && $method === 'POST') {
+        // Apply rate limiting: 10 requests per minute
+        if (!checkAuthRateLimit('/api/auth/logout')) {
+            exit;
+        }
         loadControllers();
         $response = AuthController::logout();
     }
     elseif ($path === '/api/auth/check' && $method === 'GET') {
+        // Apply rate limiting: 30 requests per minute (session refresh allowed)
+        if (!checkAuthRateLimit('/api/auth/check')) {
+            exit;
+        }
         // This endpoint doesn't need database connection
         // Just check session variables
         error_log('=== /api/auth/check endpoint reached ===');
@@ -160,16 +180,63 @@ try {
         ];
     }
     
+    // PASSWORD RESET ROUTES (no auth required)
+    elseif ($path === '/api/auth/forgot-password' && $method === 'POST') {
+        // Apply rate limiting: 3 requests per minute (very restrictive)
+        if (!checkAuthRateLimit('/api/auth/forgot-password')) {
+            exit;
+        }
+        loadControllers();
+        $response = AuthController::forgotPassword($input);
+    }
+    elseif ($path === '/api/auth/reset-password' && $method === 'POST') {
+        // Apply rate limiting: 5 requests per minute
+        if (!checkAuthRateLimit('/api/auth/reset-password')) {
+            exit;
+        }
+        loadControllers();
+        $response = AuthController::resetPassword($input);
+    }
+    
+    // EMAIL VERIFICATION ROUTES (no auth required for verify, auth required for resend)
+    elseif ($path === '/api/auth/verify-email' && $method === 'POST') {
+        // Apply rate limiting: 5 requests per minute
+        if (!checkAuthRateLimit('/api/auth/verify-email')) {
+            exit;
+        }
+        loadControllers();
+        $response = AuthController::verifyEmail($input['token'] ?? '');
+    }
+    elseif ($path === '/api/auth/resend-verification' && $method === 'POST') {
+        // Apply rate limiting: 3 requests per minute (prevent abuse)
+        if (!checkAuthRateLimit('/api/auth/resend-verification')) {
+            exit;
+        }
+        loadControllers();
+        $response = AuthController::resendVerification($input);
+    }
+    
     // USER PROFILE ROUTES
+    // Rate limited to prevent abuse (profile gets 10/min, password gets 3/min)
     elseif ($path === '/api/user/profile' && $method === 'GET') {
+        if (!checkAuthRateLimit('/api/user/profile')) {
+            exit;
+        }
         loadControllers();
         $response = AuthController::getUserProfile();
     }
     elseif ($path === '/api/user/profile' && $method === 'PUT') {
+        if (!checkAuthRateLimit('/api/user/profile')) {
+            exit;
+        }
         loadControllers();
         $response = AuthController::updateUserProfile($input);
     }
     elseif ($path === '/api/user/password' && $method === 'PUT') {
+        // Very restrictive: 3 per minute for password changes
+        if (!checkAuthRateLimit('/api/user/password')) {
+            exit;
+        }
         loadControllers();
         $response = AuthController::changePassword($input);
     }

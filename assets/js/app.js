@@ -49,23 +49,38 @@ const Utils = {
 
     // Show notification
     showNotification(message, type = 'info') {
+        // Remove existing notifications with same message to avoid duplicates
+        const existing = document.querySelectorAll(`.notification`);
+        existing.forEach(n => n.remove());
+        
         const notification = document.createElement('div');
         notification.className = `notification notification-${type}`;
         notification.textContent = message;
-        notification.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 1rem 1.5rem;
-            background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
-            color: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(4, 4, 4, 0.1);
-            z-index: 10000;
-            animation: slideIn 0.3s ease;
+        
+        // Add close button for user convenience
+        const closeBtn = document.createElement('span');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.style.cssText = `
+            margin-left: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2rem;
         `;
+        closeBtn.addEventListener('click', () => {
+            notification.classList.add('removing');
+            setTimeout(() => notification.remove(), 300);
+        });
+        notification.appendChild(closeBtn);
+        
         document.body.appendChild(notification);
-        setTimeout(() => notification.remove(), 3000);
+        
+        // Auto-dismiss after 3 seconds with slide-out animation
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.classList.add('removing');
+                setTimeout(() => notification.remove(), 300);
+            }
+        }, 3000);
     },
 
     // Format date
@@ -489,8 +504,8 @@ const PageHandlers = {
             titleElement.textContent = `Welcome Back, ${user.name}!`;
         }
 
+        // Load stats - don't fail the whole dashboard if this fails
         try {
-            // Load stats
             console.log('Loading appointment stats...');
             const statsResult = await API.getAppointmentStats();
             console.log('Stats result:', statsResult);
@@ -503,44 +518,55 @@ const PageHandlers = {
                     statNumbers[2].textContent = stats.completed || 0;
                 }
             }
+        } catch (statsError) {
+            console.warn('Failed to load appointment stats:', statsError);
+        }
 
-            // Load designers count
+        // Load designers count - don't fail the whole dashboard if this fails
+        try {
             console.log('Loading designers...');
             const designersResult = await API.getDesigners();
             console.log('Designers result:', designersResult);
-            if (designersResult.success && designersResult.data) {
+            if (designersResult && designersResult.success && designersResult.data) {
                 const statNumbers = document.querySelectorAll('.stat-number');
                 if (statNumbers.length >= 4) {
                     statNumbers[3].textContent = designersResult.data.length || 0;
                 }
             }
+        } catch (designersError) {
+            console.warn('Failed to load designers:', designersError);
+        }
 
-            // Load recent appointments
+        // Load recent appointments - don't fail the whole dashboard if this fails
+        try {
             console.log('Loading appointments...');
             const appointmentsResult = await API.getAppointments();
             console.log('Appointments result:', appointmentsResult);
-            if (appointmentsResult.success) {
-                const appointmentsContainer = document.querySelector('.card-body');
-                if (appointmentsContainer && appointmentsResult.appointments.length > 0) {
-                    appointmentsContainer.innerHTML = appointmentsResult.appointments.slice(0, 3).map(apt => `
-                        <div class="appointment-card">
-                            <div class="appointment-info">
-                                <h4>${apt.service_type}</h4>
-                                <p>Designer: ${apt.designer_name || 'N/A'} | Date: ${Utils.formatDate(apt.appointment_date)} | Time: ${Utils.formatTime(apt.appointment_time)}</p>
-                            </div>
-                            <div class="appointment-actions">
-                                <span class="badge badge-${apt.status === 'accepted' ? 'success' : apt.status === 'pending' ? 'warning' : apt.status === 'completed' ? 'info' : 'danger'}">${apt.status}</span>
-                            </div>
+            const appointmentsContainer = document.querySelector('.card-body');
+            if (appointmentsContainer && appointmentsResult && appointmentsResult.appointments && appointmentsResult.appointments.length > 0) {
+                appointmentsContainer.innerHTML = appointmentsResult.appointments.slice(0, 3).map(apt => `
+                    <div class="appointment-card">
+                        <div class="appointment-info">
+                            <h4>${apt.service_type}</h4>
+                            <p>Designer: ${apt.designer_name || 'N/A'} | Date: ${Utils.formatDate(apt.appointment_date)} | Time: ${Utils.formatTime(apt.appointment_time)}</p>
                         </div>
-                    `).join('');
-                }
+                        <div class="appointment-actions">
+                            <span class="badge badge-${apt.status === 'accepted' ? 'success' : apt.status === 'pending' ? 'warning' : apt.status === 'completed' ? 'info' : 'danger'}">${apt.status}</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else if (appointmentsContainer) {
+                appointmentsContainer.innerHTML = '<p>No appointments found. <a href="booking.html">Book your first appointment!</a></p>';
             }
-            
-            console.log('Customer dashboard initialized successfully');
-        } catch (error) {
-            console.error('Error loading dashboard:', error);
-            Utils.showNotification('Error loading dashboard data. Please refresh the page.', 'error');
+        } catch (appointmentsError) {
+            console.warn('Failed to load appointments:', appointmentsError);
+            const appointmentsContainer = document.querySelector('.card-body');
+            if (appointmentsContainer) {
+                appointmentsContainer.innerHTML = '<p>Unable to load appointments. Please try again later.</p>';
+            }
         }
+        
+        console.log('Customer dashboard initialized successfully');
     },
 
     // Customer Categories
@@ -1343,7 +1369,51 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     // Initialize password toggle functionality for all password fields
     initPasswordToggles();
+    
+    // Initialize sidebar toggle for small screens
+    initSidebarToggle();
 });
+
+// Sidebar Toggle Functionality
+function initSidebarToggle() {
+    const sidebar = document.querySelector('.sidebar');
+    if (!sidebar) return;
+    
+    // Check if toggle already exists
+    if (sidebar.dataset.hasToggle) return;
+    sidebar.dataset.hasToggle = 'true';
+    
+    // Create toggle button
+    const toggleBtn = document.createElement('button');
+    toggleBtn.className = 'sidebar-toggle';
+    toggleBtn.setAttribute('aria-label', 'Toggle sidebar menu');
+    toggleBtn.setAttribute('aria-expanded', 'false');
+    toggleBtn.innerHTML = `
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+    `;
+    
+    // Create sidebar container wrapper
+    const sidebarContainer = document.createElement('div');
+    sidebarContainer.className = 'sidebar-container';
+    
+    // Get sidebar menu
+    const sidebarMenu = sidebar.querySelector('.sidebar-menu');
+    if (!sidebarMenu) return;
+    
+    // Insert container before menu
+    sidebarMenu.parentNode.insertBefore(sidebarContainer, sidebarMenu);
+    sidebarContainer.appendChild(toggleBtn);
+    sidebarContainer.appendChild(sidebarMenu);
+    
+    // Add click handler
+    toggleBtn.addEventListener('click', function() {
+        const isActive = toggleBtn.classList.toggle('active');
+        sidebarMenu.classList.toggle('active');
+        toggleBtn.setAttribute('aria-expanded', isActive.toString());
+    });
+}
 
 // Password Show/Hide Toggle Functionality
 function initPasswordToggles() {

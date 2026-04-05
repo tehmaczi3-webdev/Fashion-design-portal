@@ -103,6 +103,12 @@ class AuthController {
                 }
             }
             
+            // Generate and send verification email (optional - comment out if not needed)
+            // require_once __DIR__ . '/../includes/email_util.php';
+            // $token = EmailUtility::generateToken();
+            // UserModel::setVerificationToken($userId, $token);
+            // EmailUtility::sendVerificationEmail($user['email'], $user['name'], $token);
+            
             return [
                 'success' => true,
                 'message' => 'Registration successful',
@@ -422,6 +428,162 @@ class AuthController {
         } catch (Exception $e) {
             error_log("AuthController::changePassword Error: " . $e->getMessage());
             return ['success' => false, 'message' => 'Failed to change password'];
+        }
+    }
+    
+    /**
+     * Verify email with token
+     * @param string $token Verification token
+     * @return array Response with success status and message
+     */
+    public static function verifyEmail($token) {
+        try {
+            // Find user by verification token
+            $user = UserModel::findByVerificationToken($token);
+            
+            if (!$user) {
+                return ['success' => false, 'message' => 'Invalid verification token'];
+            }
+            
+            // Check if already verified
+            if ($user['email_verified']) {
+                return ['success' => true, 'message' => 'Email already verified'];
+            }
+            
+            // Update verification status
+            $success = UserModel::setEmailVerified($user['id'], true);
+            
+            if (!$success) {
+                return ['success' => false, 'message' => 'Failed to verify email'];
+            }
+            
+            return ['success' => true, 'message' => 'Email verified successfully'];
+            
+        } catch (Exception $e) {
+            error_log("AuthController::verifyEmail Error: " . $e->getMessage());
+            return ['success' => false, 'message' => 'Failed to verify email'];
+        }
+    }
+    
+    /**
+     * Resend verification email
+     * @param array $data Data containing email
+     * @return array Response with success status and message
+     */
+    public static function resendVerification($data) {
+        try {
+            // Validate email
+            if (empty($data['email'])) {
+                return ['success' => false, 'message' => 'Email is required'];
+            }
+            
+            // Find user by email
+            $user = UserModel::getByEmail($data['email']);
+            
+            if (!$user) {
+                return ['success' => false, 'message' => 'User not found'];
+            }
+            
+            // Check if already verified
+            if ($user['email_verified']) {
+                return ['success' => true, 'message' => 'Email already verified'];
+            }
+            
+            // Generate new verification token
+            require_once __DIR__ . '/../includes/email_util.php';
+            $token = EmailUtility::generateToken();
+            
+            // Save token
+            UserModel::setVerificationToken($user['id'], $token);
+            
+            // Send verification email
+            EmailUtility::sendVerificationEmail($user['email'], $user['name'], $token);
+            
+            return ['success' => true, 'message' => 'Verification email sent'];
+            
+        } catch (Exception $e) {
+            error_log("AuthController::resendVerification Error: " . $e->getMessage());
+            return ['success' => false, 'message' => 'Failed to resend verification email'];
+        }
+    }
+    
+    /**
+     * Request password reset
+     * @param array $data Data containing email
+     * @return array Response with success status and message
+     */
+    public static function forgotPassword($data) {
+        try {
+            // Validate email
+            if (empty($data['email'])) {
+                return ['success' => false, 'message' => 'Email is required'];
+            }
+            
+            // Find user by email
+            $user = UserModel::getByEmail($data['email']);
+            
+            if (!$user) {
+                // Don't reveal if user exists
+                return ['success' => true, 'message' => 'If the email exists, a reset link has been sent'];
+            }
+            
+            // Generate reset token
+            require_once __DIR__ . '/../includes/email_util.php';
+            $token = EmailUtility::generateToken();
+            
+            // Save token (expires in 1 hour)
+            UserModel::setPasswordResetToken($user['id'], $token, 1);
+            
+            // Send reset email
+            EmailUtility::sendPasswordResetEmail($user['email'], $user['name'], $token);
+            
+            return ['success' => true, 'message' => 'Password reset link sent to your email'];
+            
+        } catch (Exception $e) {
+            error_log("AuthController::forgotPassword Error: " . $e->getMessage());
+            return ['success' => false, 'message' => 'Failed to process password reset request'];
+        }
+    }
+    
+    /**
+     * Reset password with token
+     * @param array $data Data containing token and new_password
+     * @return array Response with success status and message
+     */
+    public static function resetPassword($data) {
+        try {
+            // Validate required fields
+            if (empty($data['token']) || empty($data['new_password'])) {
+                return ['success' => false, 'message' => 'Token and new password are required'];
+            }
+            
+            // Find user by reset token
+            $user = UserModel::findByResetToken($data['token']);
+            
+            if (!$user) {
+                return ['success' => false, 'message' => 'Invalid or expired reset token'];
+            }
+            
+            // Validate password length
+            if (strlen($data['new_password']) < 6) {
+                return ['success' => false, 'message' => 'Password must be at least 6 characters'];
+            }
+            
+            // Update password
+            $success = UserModel::update($user['id'], ['password' => $data['new_password']]);
+            
+            if (!$success) {
+                return ['success' => false, 'message' => 'Failed to reset password'];
+            }
+            
+            // Clear reset token
+            UserModel::clearResetToken($user['id']);
+            
+            return ['success' => true, 'message' => 'Password reset successfully'];
+            
+        } catch (Exception $e) {
+            error_log("AuthController::resetPassword Error: " . $e->getMessage());
+            return ['success' => false, 'message' => 'Failed to reset password'];
         }
     }
 }

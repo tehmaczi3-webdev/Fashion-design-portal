@@ -228,5 +228,111 @@ class UserModel {
             return [];
         }
     }
+    
+    /**
+     * Update email verification status
+     * @param int $userId User ID
+     * @param bool $verified Verification status
+     * @return bool Success status
+     */
+    public static function setEmailVerified($userId, $verified = true) {
+        try {
+            $affected = updateRecord('users', ['email_verified' => $verified ? 1 : 0], 'id = ?', [$userId]);
+            return $affected > 0;
+        } catch (PDOException $e) {
+            error_log("UserModel::setEmailVerified Error: " . $e->getMessage());
+            return false;
+        }
+    }
+    
+    /**
+     * Set verification token for user
+     * @param int $userId User ID
+     * @param string $token Verification token
+     * @return bool Success status
+     */
+    public static function setVerificationToken($userId, $token) {
+        try {
+            $affected = updateRecord('users', ['verification_token' => $token], 'id = ?', [$userId]);
+            return $affected > 0;
+        } catch (PDOException $e) {
+            error_log("UserModel::setVerificationToken Error: " . $e->getMessage());
+            return false;
+        }
+    }
+    
+    /**
+     * Find user by verification token
+     * @param string $token Verification token
+     * @return array|null User data or null
+     */
+    public static function findByVerificationToken($token) {
+        try {
+            return fetchOne("SELECT * FROM users WHERE verification_token = ?", [$token]);
+        } catch (PDOException $e) {
+            error_log("UserModel::findByVerificationToken Error: " . $e->getMessage());
+            return null;
+        }
+    }
+    
+    /**
+     * Set password reset token and expiry
+     * @param int $userId User ID
+     * @param string $token Reset token
+     * @param int $expiresIn Hours until token expires
+     * @return bool Success status
+     */
+    public static function setPasswordResetToken($userId, $token, $expiresIn = 1) {
+        try {
+            $expires = date('Y-m-d H:i:s', time() + ($expiresIn * 3600));
+            $affected = updateRecord(
+                'users',
+                ['reset_token' => $token, 'reset_token_expires' => $expires],
+                'id = ?',
+                [$userId]
+            );
+            return $affected > 0;
+        } catch (PDOException $e) {
+            error_log("UserModel::setPasswordResetToken Error: " . $e->getMessage());
+            return false;
+        }
+    }
+    
+    /**
+     * Find user by reset token
+     * @param string $token Reset token
+     * @return array|null User data or null
+     */
+    public static function findByResetToken($token) {
+        try {
+            return fetchOne(
+                "SELECT * FROM users WHERE reset_token = ? AND reset_token_expires > NOW()",
+                [$token]
+            );
+        } catch (PDOException $e) {
+            error_log("UserModel::findByResetToken Error: " . $e->getMessage());
+            return null;
+        }
+    }
+    
+    /**
+     * Clear password reset token
+     * @param int $userId User ID
+     * @return bool Success status
+     */
+    public static function clearResetToken($userId) {
+        try {
+            $affected = updateRecord(
+                'users',
+                ['reset_token' => null, 'reset_token_expires' => null],
+                'id = ?',
+                [$userId]
+            );
+            return $affected > 0;
+        } catch (PDOException $e) {
+            error_log("UserModel::clearResetToken Error: " . $e->getMessage());
+            return false;
+        }
+    }
 }
 ?>

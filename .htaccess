@@ -20,10 +20,11 @@ RewriteRule ^ - [L]
 RewriteRule ^api/(.*)$ routes/index.php [QSA,L]
 
 # Route all other requests to index.html (for SPA-like behavior)
-# But exclude actual HTML files and API routes
+# But exclude actual HTML files, API routes, routes, and uploads
 RewriteCond %{REQUEST_URI} !\.html$
 RewriteCond %{REQUEST_URI} !^/fashion_connect/api/
 RewriteCond %{REQUEST_URI} !^/fashion_connect/routes/
+RewriteCond %{REQUEST_URI} !^/fashion_connect/uploads/
 RewriteRule ^(.*)$ index.html [L]
 
 # Security headers

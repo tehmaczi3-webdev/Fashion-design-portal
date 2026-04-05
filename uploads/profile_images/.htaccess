@@ -1,14 +1,2 @@
-# Prevent direct PHP execution
-php_flag engine off
-
-# Allow access to image files only
-<FilesMatch "\.(jpg|jpeg|png|gif|webp)$">
-    Order allow,deny
-    Allow from all
-</FilesMatch>
-
-# Deny all other files
-<Files *>
-    Order deny,allow
-    Deny from all
-</Files>
+# Allow all access to profile_images directory
+Require all granted
